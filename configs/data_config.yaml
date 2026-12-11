@@ -1,0 +1,5 @@
+huggingface:
+  repo_id: "nadammdouh/amazon-reviews-dataset"
+  repo_type: "dataset"
+  revision: "main"
+  filename: "Amazon Customer Reviews.csv"

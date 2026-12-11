@@ -1,1 +1,10 @@
+# Local datasets (raw, interim, processed)
 /DataSet/Amazon Customer Reviews.csv
+DataSet/*.csv
+DataSet/raw/*
+DataSet/interim/*
+DataSet/processed/*
+!DataSet/**/.gitkeep
+
+__pycache__/
+*.py[cod]

@@ -55,3 +55,53 @@ eda:
   sample_size_for_heavy_plots: 50000
   figures_dir: "reports/figures"
   metrics_dir: "reports/metrics"
+
+label_engineering:
+  source_column: "Score"
+  target_column: "sentiment"
+  encoded_target_column: "label"
+  text_column: "Text"
+  id_column: "Id"
+  preserve_source_column: true
+  allow_overwrite: false
+  invalid_score_policy: "raise"   # "raise" | "exclude"
+  empty_text_policy: "raise"      # "raise" | "exclude" | "keep"
+  sentiment_mapping:
+    1: "Negative"
+    2: "Negative"
+    3: "Neutral"
+    4: "Positive"
+    5: "Positive"
+  label_encoding:
+    Negative: 0
+    Neutral: 1
+    Positive: 2
+  output_path: "DataSet/processed/labeled_reviews.parquet"
+  metrics_path: "reports/metrics/phase03_label_summary.json"
+
+splitting:
+  strategy: "stratified_group_proportional"  # "stratified_group_proportional" | "stratified_group_kfold"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42
+  n_splits_kfold: 20
+  kfold_allocation: [14, 3, 3]
+  text_column: "Text"
+  group_column: "text_group_id"
+  target_column: "sentiment"
+  encoded_target_column: "label"
+  score_column: "Score"
+  id_column: "Id"
+  normalization:
+    unicode_form: "NFKC"
+    lowercase: true
+    strip_whitespace: true
+    collapse_whitespace: true
+    preserve_punctuation: true
+  output_dir: "DataSet/processed"
+  train_filename: "train.parquet"
+  val_filename: "val.parquet"
+  test_filename: "test.parquet"
+  metadata_filename: "phase03_metadata.json"
+  metrics_path: "reports/metrics/phase03_split_summary.json"

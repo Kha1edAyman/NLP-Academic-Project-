@@ -2,7 +2,7 @@
 
 - **Project:** Amazon Reviews Sentiment Analysis (NLP Academic Project)
 - **Author / Owner:** Nada (Phase 01 — Data Access & Understanding; Phase 02 — Exploratory Data Analysis)
-- **Branch:** `feature/data-eda` (HEAD `efeca99`, plus uncommitted review-correction changes ready for second review)
+- **Branch:** `feature/data-eda` (HEAD `5ca946a`, review corrections committed)
 - **Report Path:** `reports/phase_01_02_completion_report.md`
 - **Code Review Corrections Report:** `reports/reviews/nadia_phase_01_02_corrections_report.md`
 - **Date:** 2026-12-12
@@ -42,8 +42,8 @@ Complete all deliverables assigned to **Nadia** for **Phase 01 (Data Access & Un
 ## B. Initial Repository Audit & Commit History
 
 - **Base commit before Phase 01–02 work:** `3067ecf` (`Integrate Hugging Face dataset loader`, aligned with `origin/develop`).
-- **PR commit currently at HEAD on `feature/data-eda`:** `efeca99` (`feat: complete data understanding and EDA phases`, pushed to `origin/feature/data-eda`, 24 files changed).
-- **Current correction cycle:** Working tree on `feature/data-eda` holds uncommitted review corrections resolving M-01 through M-08 without modifying `main`, `develop`, or unrelated team modules.
+- **Initial Phase 01–02 PR commit on `feature/data-eda`:** `efeca99` (`feat: complete data understanding and EDA phases`, 24 files changed).
+- **Correction commit at HEAD on `feature/data-eda`:** `5ca946a` (`fix: address Phase 01 and 02 review findings`, pushed to `origin/feature/data-eda`), resolving M-01 through M-08 without modifying `main`, `develop`, or unrelated team modules.
 
 ---
 
@@ -220,6 +220,6 @@ Executed in `notebooks/02_eda.ipynb`; machine-readable metrics stored in `report
 ## I. Final Git Status & Handover
 
 - **Active branch:** `feature/data-eda`
-- **Current HEAD commit:** `efeca99` (`feat: complete data understanding and EDA phases`, synced with `origin/feature/data-eda`)
-- **Uncommitted working-tree changes:** Corrections to `configs/data_config.yaml`, `src/data/validation.py`, `tests/test_data.py`, `notebooks/01_data_understanding.ipynb`, `notebooks/02_eda.ipynb`, `docs/dataset_documentation.md`, `reports/figures/` (regenerated), `reports/metrics/` (regenerated), `reports/phase_01_02_completion_report.md`, and new `reports/reviews/nadia_phase_01_02_corrections_report.md`.
-- **No commit created, nothing pushed, `develop` and `main` untouched.** Full finding-by-finding resolution details are documented in `reports/reviews/nadia_phase_01_02_corrections_report.md`.
+- **Current HEAD commit:** `5ca946a` (`fix: address Phase 01 and 02 review findings`, synced with `origin/feature/data-eda`)
+- **Committed correction changes (`5ca946a`):** Corrections to `configs/data_config.yaml`, `src/data/validation.py`, `tests/test_data.py`, `notebooks/01_data_understanding.ipynb`, `notebooks/02_eda.ipynb`, `docs/dataset_documentation.md`, `reports/figures/` (regenerated), `reports/metrics/` (regenerated), `reports/phase_01_02_completion_report.md`, and `reports/reviews/nada_phase_01_02_corrections_report.md`.
+- **`develop` and `main` remain untouched.** Full finding-by-finding resolution details are documented in `reports/reviews/nada_phase_01_02_corrections_report.md`.

@@ -1,7 +1,7 @@
 # Phase 01 & 02 Code Review Corrections Report
 
 - **Project:** Amazon Reviews Sentiment Analysis
-- **Branch:** `feature/data-eda` (HEAD `efeca99`, uncommitted corrections ready for second independent review)
+- **Branch:** `feature/data-eda` (HEAD `5ca946a`, corrections committed)
 - **Scope:** Resolution and verification of all eight Medium findings (**M-01** through **M-08**) from the first independent technical review
 - **Date:** 2026-12-12
 
@@ -29,7 +29,7 @@ All eight medium findings (**M-01** through **M-08**) raised during the independ
 | **M-05** | Several EDA statements overstated conclusions without experiments (e.g., unquantified sarcasm/short-review reliance on `Summary`, framing `Summary + Text` gains or `Score = 3` mixed-polarity causes as established facts rather than hypotheses). | Audited and revised all markdown conclusions in `02_eda.ipynb`, `docs/dataset_documentation.md`, and `reports/phase_01_02_completion_report.md` to explicitly separate verified observations from hypotheses, avoid causal language from Spearman correlations, and frame `Summary + Text` and preprocessing tracks strictly as experimental candidates for Phases 04–08. | Audited every numerical claim across `02_eda.ipynb` and reports against regenerated `phase01_validation_summary.json` and `phase02_eda_summary.json`. | **RESOLVED** |
 | **M-06** | `validate_dataset(df)` returned `is_valid=False` solely because 2 raw rows (`0.0004%`) have `HelpfulnessNumerator > HelpfulnessDenominator`, blocking structural pass on otherwise valid NLP inputs. | Designed a clear two-tier policy in `src/data/validation.py` and `configs/data_config.yaml` (`strict_helpfulness: false`): structural/core-field failures remain hard `errors` (`is_valid=False`, `status="FAILED"`), while `HelpfulnessNumerator > HelpfulnessDenominator` emits a transparent data-quality `warning` by default (`is_valid=True`, `has_warnings=True`, `status="PASSED_WITH_WARNINGS"`) and escalates to an `error` when `strict_helpfulness=True`. Original 2 rows remain untouched. | Verified on real dataset: default returns `status="PASSED_WITH_WARNINGS"`, `is_valid=True`, `errors=0`, `warnings=7` (including the 2 helpfulness rows); `strict_helpfulness=True` returns `status="FAILED"`, `is_valid=False`, `errors=1`. Verified in `test_helpfulness_policy_warning_vs_strict_error_and_hard_errors`. | **RESOLVED** |
 | **M-07** | `tests/test_data.py` lacked explicit coverage for missing `Score` values, duplicate column names, cross-product vs. same-product duplicate decomposition, default vs. strict helpfulness policy, `Time`/negative-numeric edge cases, and dynamic checks-table updates. | Expanded `tests/test_data.py` from 13 to **16 deterministic synthetic unit tests** (without weakening any existing test), also uncovering and fixing a duplicate-column early-return bug in `validate_dataset()`. | Executed `python -m unittest discover -s tests -v` on both Python 3.14.6 (`16/16` passed in `0.451s`) and Python 3.10.11 (`16/16` passed in `0.298s`). | **RESOLVED** |
-| **M-08** | `reports/phase_01_02_completion_report.md` had outdated Git info (`HEAD 3067ecf`, `0` commits) and pre-correction metrics/policy descriptions. | Updated `reports/phase_01_02_completion_report.md` with accurate Git HEAD (`efeca99`), updated validation policy, corrected M-01/M-02/M-04/M-05 metrics and interpretations, updated 16-test counts, and documented all eight corrections. Created this corrections report. | Verified all numbers against regenerated JSON summaries and verified `git diff --check` exits with code `0`. | **RESOLVED** |
+| **M-08** | `reports/phase_01_02_completion_report.md` had outdated Git info (`HEAD 3067ecf`, `0` commits) and pre-correction metrics/policy descriptions. | Updated `reports/phase_01_02_completion_report.md` with accurate Git HEAD (`5ca946a`), updated validation policy, corrected M-01/M-02/M-04/M-05 metrics and interpretations, updated 16-test counts, and documented all eight corrections. Created this corrections report. | Verified all numbers against regenerated JSON summaries and verified `git diff --check` exits with code `0`. | **RESOLVED** |
 
 ---
 
@@ -103,7 +103,7 @@ Both notebooks were freshly executed end-to-end from the project root in sequent
 8. **`reports/metrics/phase01_validation_summary.json`** — Regenerated from `01_data_understanding.ipynb` with `status: "PASSED_WITH_WARNINGS"`, `is_valid: true`, `cross_product_duplicate_rows: 173357`, and dynamic `validation_checks_table` (M-03, M-04, M-06).
 9. **`reports/metrics/phase02_eda_summary.json`** — Regenerated from `02_eda.ipynb` with separated whitespace metrics, `elongated_words_methodology_comparison` (`21,091` raw vs. `9,731` cleaned), and full yearly temporal stats (M-01, M-02, M-03).
 10. **`docs/dataset_documentation.md`** — Synchronized with corrected M-01, M-02, M-04, M-05, and M-06 metrics and policy documentation.
-11. **`reports/phase_01_02_completion_report.md`** — Updated Git HEAD (`efeca99`), metrics, validation policy, 16-test counts, and correction summary (M-08).
+11. **`reports/phase_01_02_completion_report.md`** — Updated Git HEAD (`5ca946a`), metrics, validation policy, 16-test counts, and correction summary (M-08).
 
 ### Newly Created File (1 untracked file)
 12. **`reports/reviews/nadia_phase_01_02_corrections_report.md`** — This review corrections report documenting all resolutions and verification results.
@@ -117,7 +117,7 @@ Both notebooks were freshly executed end-to-end from the project root in sequent
 1. **`pytest` CLI not installed locally:** Unit tests ran cleanly under `unittest` (`16/16` passing on both Python 3.14.6 and Python 3.10.11) and are written with `unittest.TestCase` so they also run under `pytest` once installed in CI or teammate environments.
 2. **Sampled lexical overlap in `Summary` vs. `Text`:** Token-level Jaccard/novel-word metrics remain computed on a fixed-seed reproducible sample (`n = 50,000`, `seed = 42`), transparently labeled in both the notebook and JSON summary; all other metrics run on all `568,454` rows.
 3. **Downstream ownership boundaries preserved:** Final Binary vs. 3-Class label mapping, deduplication/group-splitting policy, `95` conflicting-score resolution, and `Text` vs. `Summary + Text` experimental ablations remain intentionally deferred to **Ahmed (Phase 03)**, **Yasmin (Phase 04)**, **Fatma (Phases 05–06)**, and **Mazhar (Phases 07–08)**.
-4. **Git working tree intentionally uncommitted:** Per instructions, no Git commit, push, or merge was executed so the Team Leader can inspect the exact diff before committing.
+4. **Corrections committed in `5ca946a`:** All corrections were committed on `feature/data-eda` as `5ca946a` (`fix: address Phase 01 and 02 review findings`), leaving `develop` and `main` untouched.
 
 ---
 

@@ -12,18 +12,20 @@
   },
   "verified_sha256": "414428bdb3418c3d7d0acbf8aa9bccd808616938fa3e36e1fda218cc2d47af8a",
   "validation_result": {
-    "is_valid": false,
-    "error_count": 1,
-    "warning_count": 5,
-    "errors": [
-      "Invalid helpfulness relationship: 2 row(s) (0.0004%) have HelpfulnessNumerator > HelpfulnessDenominator."
-    ],
+    "status": "PASSED_WITH_WARNINGS",
+    "is_valid": true,
+    "has_warnings": true,
+    "error_count": 0,
+    "warning_count": 7,
+    "errors": [],
     "warnings": [
       "Column 'ProfileName' has 26 missing value(s) (0.0046%).",
       "Column 'Summary' has 27 missing value(s) (0.0047%).",
       "Detected 281 row(s) duplicated across all columns except 'Id' (0.0494%).",
       "Detected 174,875 duplicate 'Text' value(s) (30.7633% of rows); investigate before splitting to avoid train/test data leakage.",
-      "Detected 1,205 duplicate row(s) on ['UserId', 'ProductId', 'Time', 'Text'] (0.2120%)."
+      "Detected 95 unique 'Text' value(s) associated with multiple distinct 'Score' values.",
+      "Detected 1,205 same-product duplicate row(s) on ['UserId', 'ProductId', 'Time', 'Text'] (0.2120%).",
+      "Data-quality anomaly in helpfulness relationship: 2 row(s) (0.0004%) have HelpfulnessNumerator > HelpfulnessDenominator."
     ],
     "stats": {
       "structure": {
@@ -176,6 +178,7 @@
         "duplicate_text_pct": 30.7633,
         "duplicate_text_rows_involved": 232915,
         "unique_text_count": 393579,
+        "conflicting_score_text_count": 95,
         "composite_duplicate_columns": [
           "UserId",
           "ProductId",
@@ -183,7 +186,12 @@
           "Text"
         ],
         "composite_duplicate_rows": 1205,
-        "composite_duplicate_pct": 0.212
+        "composite_duplicate_pct": 0.212,
+        "duplicate_user_time_text_rows": 174562,
+        "duplicate_user_time_text_pct": 30.7082,
+        "cross_product_duplicate_rows": 173357,
+        "cross_product_duplicate_pct": 30.4962,
+        "cross_product_review_groups": 57862
       },
       "score": {
         "column": "Score",
@@ -219,6 +227,7 @@
         }
       },
       "helpfulness": {
+        "strict_policy": false,
         "numerator_missing": 0,
         "denominator_missing": 0,
         "numerator_non_numeric": 0,
@@ -253,11 +262,57 @@
       }
     }
   },
-  "extended_duplicate_stats": {
-    "duplicate_user_time_text": 174562,
+  "validation_checks_table": [
+    {
+      "Check": "Id Uniqueness & Completeness",
+      "Result": "568,454 unique (min=1, max=568454), missing=0, duplicates=0",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "ProductId & UserId Completeness",
+      "Result": "ProductId missing=0 (blanks=0), UserId missing=0 (blanks=0)",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "Time Validity (UNIX Timestamps)",
+      "Result": "Range: 1999-10-08 to 2012-10-26, missing/non-numeric=0, non-positive=0",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "Score Integrity (Integer in [1, 5])",
+      "Result": "missing=0, non-numeric=0, non-integer=0, out-of-range=0",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "Unexpected Negative Numerical Values",
+      "Result": "Total negative=0; per column: {'Id': 0, 'HelpfulnessNumerator': 0, 'HelpfulnessDenominator': 0, 'Score': 0, 'Time': 0}",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "Helpfulness: Numerator > Denominator",
+      "Result": "2 rows (0.0004%)",
+      "Classification": "Data-Quality Warning (Non-Blocking)"
+    },
+    {
+      "Check": "Helpfulness: Zero Denominator (0 votes)",
+      "Result": "270,052 rows (47.51%)",
+      "Classification": "Informational (Normal Unvoted Reviews)"
+    },
+    {
+      "Check": "Missing Optional Text (Summary / ProfileName)",
+      "Result": "Summary: 27 (0.0047%), ProfileName: 26 (0.0046%)",
+      "Classification": "Warning"
+    },
+    {
+      "Check": "Duplicate Review Text & Cross-Product Mirroring",
+      "Result": "174,875 duplicate Text (30.76%), 173,357 cross-product, 1,205 same-product, 95 texts with conflicting Score",
+      "Classification": "Warning (Leakage Risk)"
+    }
+  ],
+  "extended_entity_stats": {
     "duplicate_user_text": 174848,
-    "unique_texts_with_conflicting_score": 95,
     "unique_products": 74258,
-    "unique_users": 256059
+    "unique_users": 256059,
+    "unique_profile_names": 218399
   }
 }

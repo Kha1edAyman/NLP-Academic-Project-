@@ -40,6 +40,12 @@
       "negative_pct": 14.43,
       "neutral_pct": 7.5,
       "positive_pct": 78.07
+    },
+    "unique_text_three_class": {
+      "unique_text_total": 393579,
+      "negative_pct": 14.5,
+      "neutral_pct": 7.56,
+      "positive_pct": 77.94
     }
   },
   "review_length": [
@@ -163,9 +169,14 @@
   ],
   "text_quality_patterns": [
     {
-      "Text Pattern": "Excessive Whitespace (2+ spaces/tabs/newlines)",
+      "Text Pattern": "Repeated Spaces (2+ consecutive spaces)",
       "Matching Reviews": 276677,
       "Percentage (%)": 48.6718
+    },
+    {
+      "Text Pattern": "Double Spaces After Punctuation ([.!?]  +)",
+      "Matching Reviews": 263393,
+      "Percentage (%)": 46.335
     },
     {
       "Text Pattern": "Numeric Digits",
@@ -193,14 +204,14 @@
       "Percentage (%)": 8.4976
     },
     {
-      "Text Pattern": "Elongated Words (3+ repeated letters)",
-      "Matching Reviews": 21091,
-      "Percentage (%)": 3.7102
-    },
-    {
       "Text Pattern": "URLs (http/https/www)",
       "Matching Reviews": 11785,
       "Percentage (%)": 2.0732
+    },
+    {
+      "Text Pattern": "Elongated Words (3+ repeated letters; URL/HTML-excluded)",
+      "Matching Reviews": 9731,
+      "Percentage (%)": 1.7118
     },
     {
       "Text Pattern": "HTML Entities (e.g., &amp;, &quot;)",
@@ -216,8 +227,30 @@
       "Text Pattern": "Control / Replacement Chars (Malformed)",
       "Matching Reviews": 4,
       "Percentage (%)": 0.0007
+    },
+    {
+      "Text Pattern": "Excessive Spaces (3+ consecutive spaces)",
+      "Matching Reviews": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Text Pattern": "Tabs or Newlines (\\t, \\r, \\n)",
+      "Matching Reviews": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Text Pattern": "Leading or Trailing Whitespace",
+      "Matching Reviews": 0,
+      "Percentage (%)": 0.0
     }
   ],
+  "elongated_words_methodology_comparison": {
+    "raw_uncleaned_match_count": 21091,
+    "raw_uncleaned_match_pct": 3.7102,
+    "analytical_view_url_html_excluded_count": 9731,
+    "analytical_view_url_html_excluded_pct": 1.7118,
+    "false_positives_removed": 11360
+  },
   "summary_vs_text": {
     "comparison_table": [
       {
@@ -368,5 +401,105 @@
   "temporal_year_range": [
     1999,
     2012
+  ],
+  "temporal_yearly_stats": [
+    {
+      "Year": 1999,
+      "Review Count": 6,
+      "Mean Score": 5.0,
+      "Positive Share (4-5) %": 100.0,
+      "Negative Share (1-2) %": 0.0
+    },
+    {
+      "Year": 2000,
+      "Review Count": 32,
+      "Mean Score": 4.531,
+      "Positive Share (4-5) %": 90.62,
+      "Negative Share (1-2) %": 9.38
+    },
+    {
+      "Year": 2001,
+      "Review Count": 13,
+      "Mean Score": 3.538,
+      "Positive Share (4-5) %": 61.54,
+      "Negative Share (1-2) %": 30.77
+    },
+    {
+      "Year": 2002,
+      "Review Count": 73,
+      "Mean Score": 4.712,
+      "Positive Share (4-5) %": 95.89,
+      "Negative Share (1-2) %": 4.11
+    },
+    {
+      "Year": 2003,
+      "Review Count": 132,
+      "Mean Score": 4.326,
+      "Positive Share (4-5) %": 84.85,
+      "Negative Share (1-2) %": 9.09
+    },
+    {
+      "Year": 2004,
+      "Review Count": 561,
+      "Mean Score": 4.392,
+      "Positive Share (4-5) %": 86.45,
+      "Negative Share (1-2) %": 10.34
+    },
+    {
+      "Year": 2005,
+      "Review Count": 1335,
+      "Mean Score": 4.446,
+      "Positive Share (4-5) %": 85.39,
+      "Negative Share (1-2) %": 10.64
+    },
+    {
+      "Year": 2006,
+      "Review Count": 6671,
+      "Mean Score": 4.313,
+      "Positive Share (4-5) %": 81.85,
+      "Negative Share (1-2) %": 11.74
+    },
+    {
+      "Year": 2007,
+      "Review Count": 22300,
+      "Mean Score": 4.391,
+      "Positive Share (4-5) %": 84.35,
+      "Negative Share (1-2) %": 9.7
+    },
+    {
+      "Year": 2008,
+      "Review Count": 34163,
+      "Mean Score": 4.345,
+      "Positive Share (4-5) %": 83.28,
+      "Negative Share (1-2) %": 10.37
+    },
+    {
+      "Year": 2009,
+      "Review Count": 55326,
+      "Mean Score": 4.3,
+      "Positive Share (4-5) %": 81.46,
+      "Negative Share (1-2) %": 11.74
+    },
+    {
+      "Year": 2010,
+      "Review Count": 85884,
+      "Mean Score": 4.199,
+      "Positive Share (4-5) %": 78.38,
+      "Negative Share (1-2) %": 14.34
+    },
+    {
+      "Year": 2011,
+      "Review Count": 163299,
+      "Mean Score": 4.144,
+      "Positive Share (4-5) %": 76.75,
+      "Negative Share (1-2) %": 15.27
+    },
+    {
+      "Year": 2012,
+      "Review Count": 198659,
+      "Mean Score": 4.118,
+      "Positive Share (4-5) %": 76.25,
+      "Negative Share (1-2) %": 15.89
+    }
   ]
 }

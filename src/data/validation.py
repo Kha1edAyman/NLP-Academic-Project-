@@ -4,12 +4,30 @@ This module inspects dataset structure, schema, missing/blank values, duplicates
 identifier integrity, rating (`Score`) validity, helpfulness constraints, and
 timestamp sanity without mutating the input DataFrame.
 
-Validation findings are separated into three tiers:
-- ``errors``: Structural or hard domain-constraint failures.
-- ``warnings``: Potential data quality issues requiring investigation or
-  downstream handling.
-- ``stats``: Structured informational statistics suitable for reporting and
-  notebook visualization.
+Validation Policy
+-----------------
+Findings are separated into three explicit tiers so downstream ML pipelines can
+distinguish structural usability from non-blocking data-quality anomalies:
+
+- ``errors`` (causes ``is_valid = False``, ``status = "FAILED"``):
+  Structural or core-field violations that break downstream schema contracts
+  (non-DataFrame or empty input, missing required columns, duplicate column
+  names, missing or duplicate ``Id``, missing values in critical fields
+  ``Id``/``ProductId``/``UserId``/``Score``/``Text``, invalid/non-integer/
+  out-of-range ``Score``, missing/non-numeric/negative ``Helpfulness*``,
+  missing/non-numeric ``Time``, or negative values in non-negative numeric
+  columns). When ``strict_helpfulness=True``, ``HelpfulnessNumerator >
+  HelpfulnessDenominator`` is also escalated to an error.
+- ``warnings`` (keeps ``is_valid = True``, ``status = "PASSED_WITH_WARNINGS"``):
+  Non-blocking row-level data-quality anomalies that downstream developers must
+  review and handle explicitly, such as missing optional metadata (``Summary``,
+  ``ProfileName``), blank/non-string text values, duplicate review texts or
+  cross-product duplicates, conflicting scores on identical texts, non-positive
+  timestamps, or isolated ``HelpfulnessNumerator > HelpfulnessDenominator`` rows
+  under the default policy (``strict_helpfulness=False``).
+- ``stats``:
+  Structured informational statistics (including normal observations such as
+  ``HelpfulnessDenominator == 0`` for unvoted reviews).
 """
 
 from __future__ import annotations
@@ -63,13 +81,34 @@ class ValidationResult:
 
     @property
     def is_valid(self) -> bool:
-        """Return True when no hard validation errors were detected."""
+        """Return True when no structural/core validation errors were detected.
+
+        Note: ``is_valid == True`` indicates the dataset passes structural and
+        core-field contracts and can be ingested safely; callers should still
+        inspect ``has_warnings`` and ``warnings`` for data-quality anomalies.
+        """
         return len(self.errors) == 0
+
+    @property
+    def has_warnings(self) -> bool:
+        """Return True when one or more data-quality warnings were recorded."""
+        return len(self.warnings) > 0
+
+    @property
+    def status(self) -> str:
+        """Return explicit three-state status: PASSED, PASSED_WITH_WARNINGS, or FAILED."""
+        if self.errors:
+            return "FAILED"
+        if self.warnings:
+            return "PASSED_WITH_WARNINGS"
+        return "PASSED"
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the validation outcome into a plain dictionary."""
         return {
+            "status": self.status,
             "is_valid": self.is_valid,
+            "has_warnings": self.has_warnings,
             "error_count": len(self.errors),
             "warning_count": len(self.warnings),
             "errors": list(self.errors),
@@ -79,9 +118,16 @@ class ValidationResult:
 
     def summary(self) -> str:
         """Return a human-readable multi-line validation summary."""
-        status = "PASSED (no errors)" if self.is_valid else f"FAILED ({len(self.errors)} error(s))"
+        if self.status == "FAILED":
+            status_text = f"FAILED ({len(self.errors)} error(s), {len(self.warnings)} warning(s))"
+        elif self.status == "PASSED_WITH_WARNINGS":
+            status_text = f"PASSED_WITH_WARNINGS (0 errors, {len(self.warnings)} warning(s))"
+        else:
+            status_text = "PASSED (0 errors, 0 warnings)"
+
         lines = [
-            f"Validation Status: {status}",
+            f"Validation Status: {status_text}",
+            f"Structural Validity (is_valid): {self.is_valid}",
             f"Errors ({len(self.errors)}):",
         ]
         if self.errors:
@@ -127,6 +173,7 @@ def _load_validation_settings(config_path: str | Path | None) -> dict[str, Any]:
         "helpfulness_numerator_column": "HelpfulnessNumerator",
         "helpfulness_denominator_column": "HelpfulnessDenominator",
         "identifier_columns": ["ProductId", "UserId"],
+        "strict_helpfulness": False,
     }
     if config_path is None:
         return defaults
@@ -158,6 +205,7 @@ def _load_validation_settings(config_path: str | Path | None) -> dict[str, Any]:
         "time_column",
         "helpfulness_numerator_column",
         "helpfulness_denominator_column",
+        "strict_helpfulness",
     ):
         if key in val_cfg:
             defaults[key] = val_cfg[key]
@@ -375,9 +423,20 @@ def analyze_duplicates(
     df: pd.DataFrame,
     id_col: str = "Id",
     text_col: str = "Text",
+    score_col: str = "Score",
     composite_cols: Sequence[str] = ("UserId", "ProductId", "Time", "Text"),
 ) -> tuple[list[str], list[str], dict[str, Any]]:
-    """Detect exact duplicate rows, duplicate texts, and composite content duplicates."""
+    """Detect exact, same-product, cross-product, and text-level duplicate records.
+
+    Distinguishes:
+    - ``composite_duplicate_rows``: extra rows sharing ``(UserId, ProductId, Time, Text)``
+      (same-product repeated records).
+    - ``duplicate_user_time_text_rows``: all extra rows sharing ``(UserId, Time, Text)``
+      (union of same-product and cross-product duplicates).
+    - ``cross_product_duplicate_rows``: extra rows sharing ``(UserId, Time, Text)`` across
+      *distinct* ``ProductId`` values, computed after removing same-product duplicates on
+      ``(UserId, ProductId, Time, Text)``.
+    """
     errors: list[str] = []
     warnings: list[str] = []
     n_rows = len(df)
@@ -422,6 +481,17 @@ def analyze_duplicates(
                 "splitting to avoid train/test data leakage."
             )
 
+        if score_col in df.columns:
+            conflicting_scores = int(
+                (df.dropna(subset=[text_col, score_col]).groupby(text_col)[score_col].nunique() > 1).sum()
+            )
+            stats["conflicting_score_text_count"] = conflicting_scores
+            if conflicting_scores > 0:
+                warnings.append(
+                    f"Detected {conflicting_scores:,} unique '{text_col}' value(s) associated "
+                    f"with multiple distinct '{score_col}' values."
+                )
+
     available_composite = [c for c in composite_cols if c in df.columns]
     if len(available_composite) == len(composite_cols) and len(available_composite) > 0:
         comp_dup_extra = int(df.duplicated(subset=available_composite, keep="first").sum())
@@ -430,9 +500,24 @@ def analyze_duplicates(
         stats["composite_duplicate_pct"] = _pct(comp_dup_extra, n_rows)
         if comp_dup_extra > 0:
             warnings.append(
-                f"Detected {comp_dup_extra:,} duplicate row(s) on {available_composite} "
-                f"({_pct(comp_dup_extra, n_rows):.4f}%)."
+                f"Detected {comp_dup_extra:,} same-product duplicate row(s) on "
+                f"{available_composite} ({_pct(comp_dup_extra, n_rows):.4f}%)."
             )
+
+    if all(c in df.columns for c in ("UserId", "ProductId", "Time", text_col)):
+        utt_cols = ["UserId", "Time", text_col]
+        uptt_cols = ["UserId", "ProductId", "Time", text_col]
+        utt_dup_extra = int(df.duplicated(subset=utt_cols, keep="first").sum())
+        dedup_same_prod = df.drop_duplicates(subset=uptt_cols, keep="first")
+        cross_prod_extra = int(dedup_same_prod.duplicated(subset=utt_cols, keep="first").sum())
+        grp_nprod = df.groupby(utt_cols, dropna=False)["ProductId"].nunique()
+        cross_prod_groups = int((grp_nprod > 1).sum())
+
+        stats["duplicate_user_time_text_rows"] = utt_dup_extra
+        stats["duplicate_user_time_text_pct"] = _pct(utt_dup_extra, n_rows)
+        stats["cross_product_duplicate_rows"] = cross_prod_extra
+        stats["cross_product_duplicate_pct"] = _pct(cross_prod_extra, n_rows)
+        stats["cross_product_review_groups"] = cross_prod_groups
 
     return errors, warnings, stats
 
@@ -524,8 +609,22 @@ def validate_helpfulness(
     df: pd.DataFrame,
     numerator_col: str = "HelpfulnessNumerator",
     denominator_col: str = "HelpfulnessDenominator",
+    strict_helpfulness: bool = False,
 ) -> tuple[list[str], list[str], dict[str, Any]]:
-    """Validate helpfulness counts and numerator/denominator consistency."""
+    """Validate helpfulness counts and numerator/denominator consistency.
+
+    Policy
+    ------
+    - Missing, non-numeric, or negative counts are always classified as **errors**
+      (broken column schema/type or impossible negative vote count).
+    - ``HelpfulnessNumerator > HelpfulnessDenominator`` is classified as a
+      **warning** by default (``strict_helpfulness=False``) because helpfulness
+      votes are auxiliary metadata and isolated anomalies should be surfaced
+      transparently without blocking structurally valid NLP pipelines. Pass
+      ``strict_helpfulness=True`` to escalate this anomaly to a hard **error**.
+    - ``HelpfulnessDenominator == 0`` is recorded strictly as an informational
+      statistic (normal unvoted reviews).
+    """
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -569,13 +668,18 @@ def validate_helpfulness(
             f"({numerator_col}: {num_negative:,}, {denominator_col}: {den_negative:,})."
         )
     if num_gt_den_count > 0:
-        errors.append(
-            f"Invalid helpfulness relationship: {num_gt_den_count:,} row(s) "
+        msg = (
+            f"Data-quality anomaly in helpfulness relationship: {num_gt_den_count:,} row(s) "
             f"({_pct(num_gt_den_count, n_rows):.4f}%) have "
             f"{numerator_col} > {denominator_col}."
         )
+        if strict_helpfulness:
+            errors.append(msg)
+        else:
+            warnings.append(msg)
 
     stats: dict[str, Any] = {
+        "strict_policy": bool(strict_helpfulness),
         "numerator_missing": num_missing,
         "denominator_missing": den_missing,
         "numerator_non_numeric": num_non_numeric,
@@ -660,10 +764,174 @@ def validate_numeric_non_negative(
     return errors, warnings, {"negative_counts": negative_counts}
 
 
+def build_validation_checks_table(result: ValidationResult) -> pd.DataFrame:
+    """Build a fully dynamic summary DataFrame directly from a ``ValidationResult``.
+
+    Every count, percentage, and status classification is derived programmatically
+    from ``result.stats`` with zero hardcoded dataset assumptions.
+    """
+    stats = result.stats
+    rows: list[dict[str, str]] = []
+
+    id_stats = stats.get("id", {})
+    if id_stats:
+        id_ok = id_stats.get("is_unique", False)
+        min_v = id_stats.get("min", "N/A")
+        max_v = id_stats.get("max", "N/A")
+        rows.append(
+            {
+                "Check": "Id Uniqueness & Completeness",
+                "Result": (
+                    f"{id_stats['n_unique']:,} unique (min={min_v}, max={max_v}), "
+                    f"missing={id_stats['missing_count']:,}, duplicates={id_stats['duplicate_count']:,}"
+                ),
+                "Classification": "Pass" if id_ok else "Error",
+            }
+        )
+
+    per_col = stats.get("missing_values", {}).get("per_column", {})
+    if "ProductId" in per_col and "UserId" in per_col:
+        p_miss = per_col["ProductId"]["missing_count"]
+        u_miss = per_col["UserId"]["missing_count"]
+        p_blank = per_col["ProductId"].get("blank_string_count", 0)
+        u_blank = per_col["UserId"].get("blank_string_count", 0)
+        id_cols_cls = "Error" if (p_miss + u_miss) > 0 else ("Warning" if (p_blank + u_blank) > 0 else "Pass")
+        rows.append(
+            {
+                "Check": "ProductId & UserId Completeness",
+                "Result": (
+                    f"ProductId missing={p_miss:,} (blanks={p_blank:,}), "
+                    f"UserId missing={u_miss:,} (blanks={u_blank:,})"
+                ),
+                "Classification": id_cols_cls,
+            }
+        )
+
+    time_stats = stats.get("time", {})
+    if time_stats:
+        t_err = time_stats.get("missing_count", 0) + time_stats.get("non_numeric_count", 0)
+        t_warn = time_stats.get("non_positive_count", 0)
+        min_dt = str(time_stats.get("min_datetime_utc", "N/A"))[:10]
+        max_dt = str(time_stats.get("max_datetime_utc", "N/A"))[:10]
+        t_cls = "Error" if t_err > 0 else ("Warning" if t_warn > 0 else "Pass")
+        rows.append(
+            {
+                "Check": "Time Validity (UNIX Timestamps)",
+                "Result": (
+                    f"Range: {min_dt} to {max_dt}, missing/non-numeric={t_err:,}, "
+                    f"non-positive={t_warn:,}"
+                ),
+                "Classification": t_cls,
+            }
+        )
+
+    score_stats = stats.get("score", {})
+    if score_stats:
+        s_bad = (
+            score_stats.get("missing_count", 0)
+            + score_stats.get("non_numeric_count", 0)
+            + score_stats.get("non_integer_count", 0)
+            + score_stats.get("out_of_range_count", 0)
+        )
+        lo, hi = score_stats.get("expected_range", [1, 5])
+        rows.append(
+            {
+                "Check": f"Score Integrity (Integer in [{lo}, {hi}])",
+                "Result": (
+                    f"missing={score_stats['missing_count']:,}, "
+                    f"non-numeric={score_stats['non_numeric_count']:,}, "
+                    f"non-integer={score_stats['non_integer_count']:,}, "
+                    f"out-of-range={score_stats['out_of_range_count']:,}"
+                ),
+                "Classification": "Pass" if s_bad == 0 else "Error",
+            }
+        )
+
+    neg_counts = stats.get("non_negative_numeric", {}).get("negative_counts", {})
+    if neg_counts:
+        total_neg = sum(neg_counts.values())
+        rows.append(
+            {
+                "Check": "Unexpected Negative Numerical Values",
+                "Result": f"Total negative={total_neg:,}; per column: {neg_counts}",
+                "Classification": "Pass" if total_neg == 0 else "Error",
+            }
+        )
+
+    help_stats = stats.get("helpfulness", {})
+    if help_stats:
+        gt_cnt = help_stats.get("numerator_gt_denominator_count", 0)
+        gt_pct = help_stats.get("numerator_gt_denominator_pct", 0.0)
+        strict_help = help_stats.get("strict_policy", False)
+        if gt_cnt == 0:
+            gt_cls = "Pass"
+        elif strict_help:
+            gt_cls = "Error (Strict Policy)"
+        else:
+            gt_cls = "Data-Quality Warning (Non-Blocking)"
+        rows.append(
+            {
+                "Check": "Helpfulness: Numerator > Denominator",
+                "Result": f"{gt_cnt:,} rows ({gt_pct:.4f}%)",
+                "Classification": gt_cls,
+            }
+        )
+        rows.append(
+            {
+                "Check": "Helpfulness: Zero Denominator (0 votes)",
+                "Result": (
+                    f"{help_stats['zero_denominator_count']:,} rows "
+                    f"({help_stats['zero_denominator_pct']:.2f}%)"
+                ),
+                "Classification": "Informational (Normal Unvoted Reviews)",
+            }
+        )
+
+    if "Summary" in per_col and "ProfileName" in per_col:
+        s_miss = per_col["Summary"]["missing_count"]
+        s_pct = per_col["Summary"]["missing_pct"]
+        p_miss = per_col["ProfileName"]["missing_count"]
+        p_pct = per_col["ProfileName"]["missing_pct"]
+        opt_cls = "Warning" if (s_miss + p_miss) > 0 else "Pass"
+        rows.append(
+            {
+                "Check": "Missing Optional Text (Summary / ProfileName)",
+                "Result": (
+                    f"Summary: {s_miss:,} ({s_pct:.4f}%), "
+                    f"ProfileName: {p_miss:,} ({p_pct:.4f}%)"
+                ),
+                "Classification": opt_cls,
+            }
+        )
+
+    dup_stats = stats.get("duplicates", {})
+    if "duplicate_text_rows" in dup_stats:
+        dup_txt = dup_stats["duplicate_text_rows"]
+        dup_txt_pct = dup_stats["duplicate_text_pct"]
+        cross_prod = dup_stats.get("cross_product_duplicate_rows", 0)
+        same_prod = dup_stats.get("composite_duplicate_rows", 0)
+        conf_scores = dup_stats.get("conflicting_score_text_count", 0)
+        dup_cls = "Warning (Leakage Risk)" if dup_txt > 0 else "Pass"
+        rows.append(
+            {
+                "Check": "Duplicate Review Text & Cross-Product Mirroring",
+                "Result": (
+                    f"{dup_txt:,} duplicate Text ({dup_txt_pct:.2f}%), "
+                    f"{cross_prod:,} cross-product, {same_prod:,} same-product, "
+                    f"{conf_scores:,} texts with conflicting Score"
+                ),
+                "Classification": dup_cls,
+            }
+        )
+
+    return pd.DataFrame(rows)
+
+
 def validate_dataset(
     df: Any,
     config_path: str | Path | None = DEFAULT_CONFIG_PATH,
     required_columns: Sequence[str] | None = None,
+    strict_helpfulness: bool | None = None,
 ) -> ValidationResult:
     """Run the full read-only validation suite on an Amazon Reviews DataFrame.
 
@@ -676,12 +944,18 @@ def validate_dataset(
         to use built-in defaults without reading disk.
     required_columns : Sequence[str] | None, optional
         Explicit override for required columns.
+    strict_helpfulness : bool | None, optional
+        If ``True``, treat ``HelpfulnessNumerator > HelpfulnessDenominator`` as
+        a hard error (``is_valid = False``). If ``False``, treat it as a
+        non-blocking data-quality warning (``is_valid = True``,
+        ``status = "PASSED_WITH_WARNINGS"``). Defaults to the value in
+        ``data_config.yaml`` (``False``).
 
     Returns
     -------
     ValidationResult
-        Structured result containing ``is_valid``, ``errors``, ``warnings``,
-        and detailed ``stats``.
+        Structured result containing ``status``, ``is_valid``, ``has_warnings``,
+        ``errors``, ``warnings``, and detailed ``stats``.
     """
     result = ValidationResult()
 
@@ -690,11 +964,16 @@ def validate_dataset(
     result.warnings.extend(struct_warnings)
     result.stats["structure"] = struct_stats
 
-    if not isinstance(df, pd.DataFrame) or df.empty:
+    if not isinstance(df, pd.DataFrame) or df.empty or struct_stats.get("duplicate_column_names"):
         return result
 
     settings = _load_validation_settings(config_path)
     req_cols = list(required_columns) if required_columns is not None else settings["required_columns"]
+    strict_help = (
+        bool(settings["strict_helpfulness"])
+        if strict_helpfulness is None
+        else bool(strict_helpfulness)
+    )
 
     checks = [
         ("columns", check_required_columns(df, required_columns=req_cols)),
@@ -718,6 +997,7 @@ def validate_dataset(
                 df,
                 id_col=settings["id_column"],
                 text_col=settings["text_column"],
+                score_col=settings["score_column"],
             ),
         ),
         (
@@ -735,6 +1015,7 @@ def validate_dataset(
                 df,
                 numerator_col=settings["helpfulness_numerator_column"],
                 denominator_col=settings["helpfulness_denominator_column"],
+                strict_helpfulness=strict_help,
             ),
         ),
         ("time", validate_time_column(df, time_col=settings["time_column"])),

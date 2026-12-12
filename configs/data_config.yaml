@@ -47,6 +47,7 @@ validation:
   time_column: "Time"
   helpfulness_numerator_column: "HelpfulnessNumerator"
   helpfulness_denominator_column: "HelpfulnessDenominator"
+  strict_helpfulness: false
 
 eda:
   random_seed: 42

@@ -4,3 +4,5 @@ huggingface_hub
 pyyaml
 matplotlib
 seaborn
+scikit-learn
+pyarrow

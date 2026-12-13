@@ -1,0 +1,102 @@
+# Phase 05 — Traditional Machine Learning Configuration
+# Consumes Phase 04 TF-IDF sparse CSR artifacts without modifying Phase 01-04 configs.
+
+phase05:
+  random_seed: 42
+
+  data:
+    data_config_path: "configs/data_config.yaml"
+    expected_classes: [0, 1, 2]
+    class_names:
+      0: "Negative"
+      1: "Neutral"
+      2: "Positive"
+
+  training:
+    primary_metric: "f1_macro"
+    tie_breaker_metrics:
+      - "f1_weighted"
+      - "accuracy"
+      - "neg_train_time"
+    search_strategy: "validation"        # "validation" | "grid_cv"
+    cv_folds: 3                          # used strictly on X_train when search_strategy == "grid_cv"
+    n_jobs: 1                            # 1 avoids duplicating large sparse CSR matrices across workers
+    max_search_candidates_per_model: 12  # safety cap on grid size per model family
+    refit_on_train_val: false            # strictly false in Phase 05 (fit on X_train only)
+
+  baseline:
+    enabled: true
+    model_key: "dummy_most_frequent"
+    display_name: "Baseline (Dummy Most Frequent)"
+    strategy: "most_frequent"
+
+  models:
+    multinomial_nb:
+      enabled: true
+      display_name: "Multinomial Naive Bayes"
+      default_params:
+        alpha: 1.0
+        fit_prior: true
+      tune: true
+      param_grid:
+        alpha: [0.1, 0.5, 1.0, 2.0]
+        fit_prior: [true, false]
+
+    complement_nb:
+      enabled: true
+      display_name: "Complement Naive Bayes"
+      default_params:
+        alpha: 1.0
+        norm: false
+      tune: true
+      param_grid:
+        alpha: [0.1, 0.5, 1.0, 2.0]
+        norm: [false, true]
+
+    logistic_regression:
+      enabled: true
+      display_name: "Logistic Regression"
+      default_params:
+        C: 1.0
+        solver: "saga"
+        max_iter: 200
+        tol: 0.001
+        class_weight: null
+      tune: true
+      param_grid:
+        C: [0.5, 1.0, 2.0]
+        class_weight: [null, "balanced"]
+
+    linear_svc:
+      enabled: true
+      display_name: "Linear SVM (LinearSVC)"
+      default_params:
+        C: 1.0
+        class_weight: null
+        max_iter: 2000
+        dual: "auto"
+      tune: true
+      param_grid:
+        C: [0.1, 0.5, 1.0, 2.0]
+        class_weight: [null, "balanced"]
+
+  artifacts:
+    models_dir: "reports/models"
+    best_model_filename: "best_traditional_ml_model.joblib"
+    best_model_metadata_filename: "best_model_metadata.json"
+    best_model_config_filename: "best_model_config.json"
+    best_val_predictions_filename: "best_model_val_predictions.npy"
+    save_all_trained_models: false
+    joblib_compress: 3
+
+  reports:
+    metrics_dir: "reports/metrics"
+    figures_dir: "reports/figures"
+    comparison_csv_filename: "phase05_model_comparison.csv"
+    summary_json_filename: "phase05_traditional_ml_summary.json"
+    tuning_json_filename: "phase05_tuning_results.json"
+    classification_reports_filename: "phase05_classification_reports.json"
+    macro_f1_chart_filename: "05_macro_f1_comparison.png"
+    training_time_chart_filename: "05_training_time_comparison.png"
+    confusion_matrices_chart_filename: "05_validation_confusion_matrices.png"
+    tuning_comparison_chart_filename: "05_hyperparameter_tuning_comparison.png"

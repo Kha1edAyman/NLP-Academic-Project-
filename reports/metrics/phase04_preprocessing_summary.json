@@ -1,0 +1,236 @@
+{
+  "config": {
+    "cleaning": {
+      "source_column": "Text",
+      "output_column": "cleaned_text",
+      "allow_overwrite": false,
+      "unicode_form": "NFKC",
+      "decode_html_entities": true,
+      "remove_html_tags": true,
+      "url_policy": "remove",
+      "url_placeholder": "urltoken",
+      "email_policy": "remove",
+      "email_placeholder": "emailtoken",
+      "remove_control_chars": true,
+      "lowercase": true,
+      "expand_contractions": true,
+      "normalize_elongated": true,
+      "max_char_repeat": 2,
+      "remove_numbers": false,
+      "punctuation_policy": "space",
+      "collapse_whitespace": true,
+      "strip_whitespace": true,
+      "missing_text_policy": "empty",
+      "non_string_policy": "coerce",
+      "empty_after_cleaning_policy": "keep",
+      "empty_placeholder": "emptytoken"
+    },
+    "tokenizer": {
+      "strategy": "regex",
+      "token_pattern": "(?u)[^\\W_]+(?:'[^\\W_]+)?",
+      "lowercase": true,
+      "min_token_length": 1,
+      "max_token_length": null,
+      "keep_numbers": true,
+      "remove_stopwords": false,
+      "preserve_negations": true,
+      "custom_stopwords": [],
+      "missing_text_policy": "empty",
+      "non_string_policy": "coerce"
+    },
+    "tfidf": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 5,
+      "max_df": 0.95,
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "norm": "l2",
+      "use_idf": true,
+      "smooth_idf": true,
+      "lowercase": true,
+      "stop_words": null,
+      "token_pattern": "(?u)\\b\\w+\\b",
+      "use_custom_tokenizer": false,
+      "dtype": "float32"
+    },
+    "id_column": "Id",
+    "target_column": "sentiment",
+    "encoded_target_column": "label",
+    "score_column": "Score",
+    "group_column": "text_group_id",
+    "output_dir": "DataSet/processed/phase04",
+    "train_cleaned_filename": "train_cleaned.parquet",
+    "val_cleaned_filename": "val_cleaned.parquet",
+    "test_cleaned_filename": "test_cleaned.parquet",
+    "train_tfidf_filename": "X_train_tfidf.npz",
+    "val_tfidf_filename": "X_val_tfidf.npz",
+    "test_tfidf_filename": "X_test_tfidf.npz",
+    "y_train_filename": "y_train.npy",
+    "y_val_filename": "y_val.npy",
+    "y_test_filename": "y_test.npy",
+    "vectorizer_filename": "tfidf_vectorizer.joblib",
+    "metadata_filename": "phase04_metadata.json",
+    "metrics_path": "reports/metrics/phase04_preprocessing_summary.json",
+    "compute_token_stats": true
+  },
+  "input_rows": {
+    "train": 397918,
+    "val": 85268,
+    "test": 85268,
+    "total": 568454
+  },
+  "output_rows": {
+    "train": 397918,
+    "val": 85268,
+    "test": 85268,
+    "total": 568454
+  },
+  "cleaning_stats": {
+    "train": {
+      "row_count": 397918,
+      "source_column": "Text",
+      "output_column": "cleaned_text",
+      "empty_or_missing_before_count": 0,
+      "empty_after_cleaning_count": 0,
+      "modified_row_count": 397659,
+      "mean_raw_char_length": 437.5696,
+      "mean_cleaned_char_length": 417.6191
+    },
+    "val": {
+      "row_count": 85268,
+      "source_column": "Text",
+      "output_column": "cleaned_text",
+      "empty_or_missing_before_count": 0,
+      "empty_after_cleaning_count": 0,
+      "modified_row_count": 85219,
+      "mean_raw_char_length": 432.4959,
+      "mean_cleaned_char_length": 412.8766
+    },
+    "test": {
+      "row_count": 85268,
+      "source_column": "Text",
+      "output_column": "cleaned_text",
+      "empty_or_missing_before_count": 0,
+      "empty_after_cleaning_count": 0,
+      "modified_row_count": 85195,
+      "mean_raw_char_length": 433.6598,
+      "mean_cleaned_char_length": 413.9874
+    }
+  },
+  "token_stats": {
+    "train": {
+      "document_count": 397918,
+      "total_tokens": 32537207,
+      "unique_token_count": 93741,
+      "empty_token_doc_count": 0,
+      "mean_tokens": 81.7686,
+      "std_tokens": 81.3077,
+      "min_tokens": 3,
+      "p50_tokens": 57.0,
+      "p95_tokens": 223.0,
+      "p99_tokens": 395.0,
+      "max_tokens": 3453
+    },
+    "val": {
+      "document_count": 85268,
+      "total_tokens": 6897054,
+      "unique_token_count": 46245,
+      "empty_token_doc_count": 0,
+      "mean_tokens": 80.8868,
+      "std_tokens": 77.3901,
+      "min_tokens": 3,
+      "p50_tokens": 57.0,
+      "p95_tokens": 217.0,
+      "p99_tokens": 381.33,
+      "max_tokens": 1764
+    },
+    "test": {
+      "document_count": 85268,
+      "total_tokens": 6914447,
+      "unique_token_count": 45949,
+      "empty_token_doc_count": 0,
+      "mean_tokens": 81.0908,
+      "std_tokens": 78.2835,
+      "min_tokens": 4,
+      "p50_tokens": 57.0,
+      "p95_tokens": 220.0,
+      "p99_tokens": 391.0,
+      "max_tokens": 2521
+    },
+    "oov_vs_train": {
+      "train_unique_token_count": 93741,
+      "val_oov_token_count": 13574,
+      "val_oov_token_pct": 0.1968,
+      "test_oov_token_count": 13724,
+      "test_oov_token_pct": 0.1985
+    }
+  },
+  "tfidf_summary": {
+    "fitted_on": "train_only",
+    "fit_doc_count": 397918,
+    "vocabulary_size": 100000,
+    "validation_transform_only": true,
+    "test_transform_only": true,
+    "splits": {
+      "train": {
+        "shape": [
+          397918,
+          100000
+        ],
+        "format": "csr",
+        "dtype": "float32",
+        "nnz": 45482571,
+        "density": 0.00114301,
+        "sparsity_pct": 99.885699
+      },
+      "val": {
+        "shape": [
+          85268,
+          100000
+        ],
+        "format": "csr",
+        "dtype": "float32",
+        "nnz": 9603151,
+        "density": 0.00112623,
+        "sparsity_pct": 99.887377
+      },
+      "test": {
+        "shape": [
+          85268,
+          100000
+        ],
+        "format": "csr",
+        "dtype": "float32",
+        "nnz": 9620539,
+        "density": 0.00112827,
+        "sparsity_pct": 99.887173
+      }
+    },
+    "zero_train_support_terms": 0
+  },
+  "validation": {
+    "is_valid": true,
+    "status": "PASSED",
+    "errors": [],
+    "checks": {
+      "train_row_count_match": true,
+      "train_raw_text_preserved": true,
+      "train_cleaned_column_present": true,
+      "train_id_aligned": true,
+      "train_label_aligned": true,
+      "val_row_count_match": true,
+      "val_raw_text_preserved": true,
+      "val_cleaned_column_present": true,
+      "val_id_aligned": true,
+      "val_label_aligned": true,
+      "test_row_count_match": true,
+      "test_raw_text_preserved": true,
+      "test_cleaned_column_present": true,
+      "test_id_aligned": true,
+      "test_label_aligned": true
+    }
+  }
+}

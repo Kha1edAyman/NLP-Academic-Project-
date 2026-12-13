@@ -11,6 +11,7 @@
       3,
       3
     ],
+    "require_all_classes_in_splits": true,
     "text_column": "Text",
     "group_column": "text_group_id",
     "target_column": "sentiment",
@@ -41,7 +42,9 @@
     "rows_in_duplicate_groups_pct": 41.0774,
     "extra_duplicate_rows": 175281,
     "extra_duplicate_rows_pct": 30.8347,
+    "empty_or_missing_text_rows": 0,
     "isolated_missing_or_empty_text_rows": 0,
+    "grouped_duplicate_empty_text_rows": 0,
     "largest_group_size": 199,
     "top_10_group_sizes": [
       199,
@@ -58,7 +61,12 @@
     "conflicting_label_groups": 46,
     "conflicting_label_rows": 167,
     "conflicting_score_groups": 117,
-    "conflicting_score_rows": 418
+    "conflicting_score_rows": 418,
+    "source_class_group_counts": {
+      "Negative": 56991,
+      "Neutral": 29748,
+      "Positive": 306481
+    }
   },
   "splits": {
     "full": {
@@ -228,21 +236,37 @@
   ],
   "max_class_drift_pct_points": 0.0006,
   "leakage_validation": {
-    "status": "PASSED",
+    "status": "PASSED_WITH_WARNINGS",
     "is_valid": true,
+    "has_warnings": true,
     "error_count": 0,
-    "warning_count": 0,
+    "warning_count": 1,
     "errors": [],
-    "warnings": [],
+    "warnings": [
+      "Detected 46 normalized text group(s) (167 affected row(s)) with conflicting sentiment labels; all rows in each group were kept intact within a single split without relabeling or removal."
+    ],
     "checks": {
       "row_accounting_exact": true,
       "input_rows": 568454,
       "split_row_sum": 568454,
+      "input_index_is_unique": true,
       "row_index_overlap_count": 0,
+      "positional_row_overlap_count": 0,
       "id_overlap_count": 0,
       "group_id_overlap_count": 0,
       "normalized_text_overlap_count": 0,
       "exact_non_id_record_overlap_count": 0,
+      "empty_or_missing_text_rows": 0,
+      "require_all_classes_in_splits": true,
+      "all_source_classes_present_in_all_splits": true,
+      "missing_classes_by_split": {},
+      "source_class_group_counts": {
+        "Negative": 56991,
+        "Neutral": 29748,
+        "Positive": 306481
+      },
+      "conflicting_label_groups": 46,
+      "conflicting_label_rows": 167,
       "all_splits_non_empty": true
     }
   }

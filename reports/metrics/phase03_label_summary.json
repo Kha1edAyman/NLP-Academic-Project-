@@ -8,6 +8,7 @@
     "preserve_source_column": true,
     "allow_overwrite": false,
     "invalid_score_policy": "raise",
+    "allow_string_scores": false,
     "empty_text_policy": "raise",
     "sentiment_mapping": {
       "1": "Negative",
@@ -27,9 +28,11 @@
   "score_inspection": {
     "column": "Score",
     "dtype": "int64",
+    "allow_string_scores": false,
     "total_rows": 568454,
     "valid_score_rows": 568454,
     "missing_count": 0,
+    "string_value_count": 0,
     "non_numeric_or_boolean_count": 0,
     "boolean_value_count": 0,
     "non_integer_count": 0,
@@ -108,6 +111,7 @@
       "imbalance_ratio_max_to_min": 10.4075,
       "missing_score_count": 0,
       "invalid_score_count": 0,
+      "string_score_count": 0,
       "exclusions": []
     }
   },

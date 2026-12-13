@@ -224,6 +224,89 @@ class TestLabelEngineering(unittest.TestCase):
         self.assertEqual(info["missing_count"], 0)
         self.assertEqual(info["unique_valid_scores"], [1, 2, 3, 4, 5])
 
+    def test_f05_stringified_numeric_ratings_explicit_policy(self) -> None:
+        # Well-formed numeric strings: rejected by default (allow_string_scores=False)
+        df_num_str = _make_synthetic_reviews(5)
+        df_num_str["Score"] = pd.Series(["1", " 2 ", "3.0", "4", "5"], dtype="object")
+        with self.assertRaises(ValueError):
+            apply_label_engineering(df_num_str, config=LabelEngineeringConfig(allow_string_scores=False))
+
+        # Accepted explicitly when allow_string_scores=True
+        res_allow = apply_label_engineering(
+            df_num_str, config=LabelEngineeringConfig(allow_string_scores=True)
+        )
+        self.assertTrue(res_allow.validation.is_valid)
+        self.assertEqual(
+            res_allow.df["sentiment"].tolist(),
+            ["Negative", "Negative", "Neutral", "Positive", "Positive"],
+        )
+        self.assertEqual(res_allow.validation.stats["string_score_count"], 5)
+        # Original Score values preserved untouched
+        self.assertEqual(res_allow.df["Score"].tolist(), ["1", " 2 ", "3.0", "4", "5"])
+
+        # Malformed strings, floats, NaN, out-of-range strings are ALWAYS rejected even when allow_string_scores=True
+        df_malformed = _make_synthetic_reviews(10)
+        df_malformed["Score"] = pd.Series(
+            ["5", "five", "5 stars", "2.5", "nan", "1e0", "0", "6", np.nan, 4.0],
+            dtype="object",
+        )
+        with self.assertRaises(ValueError):
+            apply_label_engineering(
+                df_malformed,
+                config=LabelEngineeringConfig(allow_string_scores=True, invalid_score_policy="raise"),
+            )
+
+        res_excl = apply_label_engineering(
+            df_malformed,
+            config=LabelEngineeringConfig(allow_string_scores=True, invalid_score_policy="exclude"),
+        )
+        # Only "5" and 4.0 are valid
+        self.assertEqual(len(res_excl.df), 2)
+        self.assertEqual(len(res_excl.excluded_df), 8)
+        self.assertEqual(res_excl.validation.stats["missing_score_count"], 1)
+        self.assertEqual(res_excl.validation.stats["invalid_score_count"], 7)
+
+        # Mixed ints + numeric strings under allow_string_scores=False + exclude policy
+        df_mixed = _make_synthetic_reviews(4)
+        df_mixed["Score"] = pd.Series([1, "5", 3, 4], dtype="object")
+        res_reject_str = apply_label_engineering(
+            df_mixed,
+            config=LabelEngineeringConfig(allow_string_scores=False, invalid_score_policy="exclude"),
+        )
+        self.assertEqual(len(res_reject_str.df), 3)
+        self.assertEqual(len(res_reject_str.excluded_df), 1)
+        self.assertEqual(res_reject_str.validation.stats["string_score_count"], 1)
+
+    def test_f01_non_unique_index_labels_in_labeling_and_validation(self) -> None:
+        df = _make_synthetic_reviews(12, seed=31)
+        df["Score"] = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 99, 5]
+        df.loc[11, "Text"] = "   "
+        # Deliberately assign duplicate index labels
+        df.index = [0, 0, 1, 1, 2, 2, 0, 1, 2, 3, 3, 3]
+        snapshot = df.copy(deep=True)
+
+        res = apply_label_engineering(
+            df,
+            config=LabelEngineeringConfig(
+                invalid_score_policy="exclude",
+                empty_text_policy="exclude",
+            ),
+        )
+        assert_frame_equal(df, snapshot, check_dtype=True, check_exact=True)
+        self.assertTrue(res.validation.is_valid)
+        self.assertEqual(res.validation.status, "PASSED_WITH_WARNINGS")
+        self.assertEqual(len(res.df), 10)
+        self.assertEqual(len(res.excluded_df), 2)
+        self.assertEqual(res.df["Id"].tolist(), list(range(1, 11)))
+        self.assertEqual(res.df.index.tolist(), [0, 0, 1, 1, 2, 2, 0, 1, 2, 3])
+        self.assertEqual(
+            res.df["sentiment"].tolist(),
+            [
+                "Negative", "Negative", "Neutral", "Positive", "Positive",
+                "Negative", "Negative", "Neutral", "Positive", "Positive",
+            ],
+        )
+
 
 class TestDataSplitting(unittest.TestCase):
     """Unit tests for leakage-safe group-aware splitting and leakage validation."""
@@ -282,8 +365,10 @@ class TestDataSplitting(unittest.TestCase):
         )
 
     def test_missing_and_empty_texts_do_not_merge_into_shared_group(self) -> None:
-        df = _make_synthetic_reviews(20, seed=11)
-        df.loc[0:5, "Text"] = pd.Series(["", "   ", None, "", "\t\n", None], dtype="object")
+        df = _make_synthetic_reviews(24, seed=11)
+        df["Score"] = [1] * 6 + [3] * 6 + [5] * 12
+        df["Text"] = df["Text"].astype("object")
+        df.loc[0:5, "Text"] = ["", "   ", None, "", "\t\n", None]
         labeled = apply_label_engineering(
             df, config=LabelEngineeringConfig(empty_text_policy="keep")
         ).df
@@ -299,6 +384,7 @@ class TestDataSplitting(unittest.TestCase):
 
     def test_conflicting_label_duplicate_group_kept_intact_and_reported(self) -> None:
         df = _make_synthetic_reviews(40, seed=19)
+        df["Score"] = [1] * 10 + [3] * 8 + [5] * 22
         # Create a 4-row duplicate group with conflicting Scores (1, 3, 5, 5)
         for idx, sc in zip([0, 1, 2, 3], [1, 3, 5, 5]):
             df.loc[idx, "Text"] = "Identical review text with mixed scores."
@@ -307,9 +393,14 @@ class TestDataSplitting(unittest.TestCase):
         labeled = apply_label_engineering(df).df
         res = split_dataset(labeled, config=SplittingConfig(random_seed=42))
         self.assertTrue(res.validation.is_valid)
+        self.assertEqual(res.validation.status, "PASSED_WITH_WARNINGS")
+        self.assertTrue(any("conflicting sentiment labels" in w for w in res.validation.warnings))
+        self.assertEqual(res.validation.checks["conflicting_label_groups"], 1)
+        self.assertEqual(res.validation.checks["conflicting_label_rows"], 4)
         gstats = res.summary["group_statistics"]
         self.assertGreaterEqual(gstats["conflicting_label_groups"], 1)
         self.assertGreaterEqual(gstats["conflicting_score_groups"], 1)
+        self.assertEqual(gstats["conflicting_label_rows"], 4)
 
         # Confirm all 4 conflicting rows remained in the same split with original labels intact
         containing_splits = [
@@ -318,24 +409,44 @@ class TestDataSplitting(unittest.TestCase):
             if set([1, 2, 3, 4]).issubset(set(sdf["Id"].tolist()))
         ]
         self.assertEqual(len(containing_splits), 1)
+        # Verify original conflicting labels were neither removed nor relabeled
+        combined_ids = pd.concat([res.train_df, res.val_df, res.test_df])
+        conflict_subset = combined_ids[combined_ids["Id"].isin([1, 2, 3, 4])].sort_values("Id")
+        self.assertEqual(conflict_subset["Score"].tolist(), [1, 3, 5, 5])
+        self.assertEqual(
+            conflict_subset["sentiment"].tolist(),
+            ["Negative", "Neutral", "Positive", "Positive"],
+        )
 
     def test_small_dataset_rare_classes_and_large_group(self) -> None:
-        # Minimum 3 groups
+        # Minimum 3 groups with 1 row per class: impossible under require_all_classes_in_splits=True,
+        # permitted with explicit missing-class warnings under require_all_classes_in_splits=False
         tiny = _make_synthetic_reviews(3)
         tiny["Score"] = [1, 3, 5]
         tiny_labeled = apply_label_engineering(tiny).df
-        tiny_res = split_dataset(tiny_labeled)
+        with self.assertRaises(ValueError):
+            split_dataset(tiny_labeled, config=SplittingConfig(require_all_classes_in_splits=True))
+
+        tiny_res = split_dataset(
+            tiny_labeled, config=SplittingConfig(require_all_classes_in_splits=False)
+        )
         self.assertTrue(tiny_res.validation.is_valid)
+        self.assertEqual(tiny_res.validation.status, "PASSED_WITH_WARNINGS")
         self.assertEqual(len(tiny_res.train_df), 1)
         self.assertEqual(len(tiny_res.val_df), 1)
         self.assertEqual(len(tiny_res.test_df), 1)
 
-        # Rare class (3 Neutral rows out of 60)
+        # Feasible rare class (3 Neutral groups out of 60): all 3 classes represented in all 3 splits!
         rare_df = _make_synthetic_reviews(60, seed=2)
         rare_df["Score"] = [5] * 50 + [1] * 7 + [3] * 3
         rare_labeled = apply_label_engineering(rare_df).df
-        rare_res = split_dataset(rare_labeled)
+        rare_res = split_dataset(
+            rare_labeled, config=SplittingConfig(require_all_classes_in_splits=True)
+        )
         self.assertTrue(rare_res.validation.is_valid)
+        self.assertTrue(rare_res.validation.checks["all_source_classes_present_in_all_splits"])
+        for split_df in (rare_res.train_df, rare_res.val_df, rare_res.test_df):
+            self.assertEqual(set(split_df["sentiment"].unique()), {"Negative", "Neutral", "Positive"})
         self.assertEqual(
             len(rare_res.train_df) + len(rare_res.val_df) + len(rare_res.test_df), 60
         )
@@ -344,6 +455,10 @@ class TestDataSplitting(unittest.TestCase):
         large_grp_df = _make_synthetic_reviews(50, seed=3)
         large_grp_df.loc[0:24, "Text"] = "Mass-duplicated template review across products."
         large_grp_df.loc[0:24, "Score"] = 5
+        # Ensure at least 3 distinct groups per class so 3-class coverage is feasible
+        large_grp_df.loc[25:27, "Score"] = 1
+        large_grp_df.loc[28:30, "Score"] = 3
+        large_grp_df.loc[31:49, "Score"] = 5
         large_labeled = apply_label_engineering(large_grp_df).df
         large_res = split_dataset(large_labeled)
         self.assertTrue(large_res.validation.is_valid)
@@ -354,8 +469,221 @@ class TestDataSplitting(unittest.TestCase):
         in_test = (large_res.test_df["Text"] == "Mass-duplicated template review across products.").sum()
         self.assertEqual(sorted([int(in_train), int(in_val), int(in_test)]), [0, 0, 25])
 
+    def test_f01_non_unique_index_in_splitting_and_validation(self) -> None:
+        df_a = _make_synthetic_reviews(30, seed=41)
+        df_b = _make_synthetic_reviews(30, seed=42)
+        df_b["Id"] = np.arange(31, 61, dtype=np.int64)
+        df_b["Text"] = [f"Second batch distinct review {i}." for i in range(30)]
+        # Concatenate without ignore_index -> duplicate index labels 0..29 appear twice!
+        dup_idx_df = pd.concat([df_a, df_b], ignore_index=False)
+        self.assertFalse(dup_idx_df.index.is_unique)
+
+        labeled = apply_label_engineering(dup_idx_df).df
+        self.assertFalse(labeled.index.is_unique)
+
+        res = split_dataset(labeled, config=SplittingConfig(random_seed=42))
+        self.assertTrue(res.validation.is_valid)
+        self.assertEqual(res.validation.status, "PASSED_WITH_WARNINGS")
+        self.assertFalse(res.validation.checks["input_index_is_unique"])
+        self.assertEqual(res.validation.checks["positional_row_overlap_count"], 0)
+        self.assertEqual(res.validation.checks["id_overlap_count"], 0)
+        self.assertEqual(len(res.train_df) + len(res.val_df) + len(res.test_df), 60)
+
+        # Verify StratifiedGroupKFold also handles duplicate indices cleanly
+        res_kf = split_dataset(
+            labeled,
+            config=SplittingConfig(
+                strategy="stratified_group_kfold",
+                n_splits_kfold=5,
+                kfold_allocation=(3, 1, 1),
+                train_ratio=0.60,
+                val_ratio=0.20,
+                test_ratio=0.20,
+                require_all_classes_in_splits=False,
+            ),
+        )
+        self.assertTrue(res_kf.validation.is_valid)
+        self.assertEqual(res_kf.validation.checks["positional_row_overlap_count"], 0)
+
+        # Verify actual row leakage IS still caught on a duplicate-index DataFrame
+        full_with_grp = pd.concat([res.train_df, res.val_df, res.test_df])
+        leaked_val = pd.concat([res.val_df, res.train_df.iloc[[0]]])
+        bad_res = validate_splits(
+            full_with_grp, res.train_df, leaked_val, res.test_df, config=SplittingConfig()
+        )
+        self.assertFalse(bad_res.is_valid)
+        self.assertGreater(bad_res.checks["id_overlap_count"], 0)
+
+    def test_f02_empty_text_keep_policy_with_duplicate_metadata_and_leakage_protection(self) -> None:
+        df = _make_synthetic_reviews(45, seed=55)
+        # Ensure balanced classes across normal reviews
+        df["Score"] = [1] * 10 + [3] * 10 + [5] * 25
+
+        # Case 1: Identical non-ID metadata with empty string "" (rows 0, 1, 2)
+        for idx in (1, 2):
+            for col in ("ProductId", "UserId", "ProfileName", "Time", "Summary", "Score"):
+                df.loc[idx, col] = df.loc[0, col]
+        df["Text"] = df["Text"].astype("object")
+        df.loc[[0, 1, 2], "Text"] = ""
+
+        # Case 2: Identical non-ID metadata with whitespace-only "   " (rows 10, 11)
+        for col in ("ProductId", "UserId", "ProfileName", "Time", "Summary", "Score"):
+            df.loc[11, col] = df.loc[10, col]
+        df.loc[[10, 11], "Text"] = "   "
+
+        # Case 3: Identical non-ID metadata with missing None (rows 20, 21)
+        for col in ("ProductId", "UserId", "ProfileName", "Time", "Summary", "Score"):
+            df.loc[21, col] = df.loc[20, col]
+        df.loc[[20, 21], "Text"] = None
+
+        # Case 4: Unrelated empty-text rows with distinct metadata (rows 30, 31)
+        df.loc[30, "Text"] = ""
+        df.loc[31, "Text"] = None
+
+        labeled = apply_label_engineering(
+            df, config=LabelEngineeringConfig(empty_text_policy="keep")
+        ).df
+        res = split_dataset(labeled, config=SplittingConfig(random_seed=42))
+
+        self.assertTrue(res.validation.is_valid)
+        self.assertEqual(res.validation.checks["exact_non_id_record_overlap_count"], 0)
+        self.assertEqual(res.validation.checks["group_id_overlap_count"], 0)
+        self.assertEqual(res.summary["group_statistics"]["empty_or_missing_text_rows"], 9)
+        self.assertEqual(res.summary["group_statistics"]["isolated_missing_or_empty_text_rows"], 2)
+        self.assertEqual(res.summary["group_statistics"]["grouped_duplicate_empty_text_rows"], 7)
+
+        # Verify each identical-metadata empty group landed atomically in a single split
+        split_lookup = {}
+        for sname, sdf in [("train", res.train_df), ("val", res.val_df), ("test", res.test_df)]:
+            for rid in sdf["Id"].tolist():
+                split_lookup[rid] = sname
+        self.assertEqual(len({split_lookup[1], split_lookup[2], split_lookup[3]}), 1)
+        self.assertEqual(split_lookup[11], split_lookup[12])
+        self.assertEqual(split_lookup[21], split_lookup[22])
+
+        # Verify exact-record overlap validation is STILL active (manually splitting an identical empty row fails)
+        full_with_grp = pd.concat([res.train_df, res.val_df, res.test_df]).sort_index()
+        # Move row Id=1 (from the 3-row identical empty group) into another split without changing total count
+        target_sname = split_lookup[1]
+        other_sname = "val" if target_sname != "val" else "test"
+        smap = {"train": res.train_df.copy(), "val": res.val_df.copy(), "test": res.test_df.copy()}
+        moved_row = smap[target_sname][smap[target_sname]["Id"] == 1].copy()
+        moved_row["text_group_id"] = 999999  # bypass group_id check to prove exact-record check catches it
+        smap[target_sname] = smap[target_sname][smap[target_sname]["Id"] != 1]
+        smap[other_sname] = pd.concat([smap[other_sname], moved_row])
+        bad_exact = validate_splits(
+            full_with_grp, smap["train"], smap["val"], smap["test"], config=SplittingConfig()
+        )
+        self.assertFalse(bad_exact.is_valid)
+        self.assertGreater(bad_exact.checks["exact_non_id_record_overlap_count"], 0)
+
+    def test_f03_stratification_feasibility_single_class_absent_class_and_kfold_checks(self) -> None:
+        # 1. Single-class dataset works cleanly under both proportional and K-Fold strategies
+        single_df = _make_synthetic_reviews(30, seed=71)
+        single_df["Score"] = 5
+        single_labeled = apply_label_engineering(single_df).df
+        res_single_prop = split_dataset(
+            single_labeled, config=SplittingConfig(require_all_classes_in_splits=True)
+        )
+        self.assertTrue(res_single_prop.validation.is_valid)
+        self.assertTrue(res_single_prop.validation.checks["all_source_classes_present_in_all_splits"])
+
+        res_single_kf = split_dataset(
+            single_labeled,
+            config=SplittingConfig(
+                strategy="stratified_group_kfold",
+                n_splits_kfold=10,
+                kfold_allocation=(7, 2, 1),
+                train_ratio=0.70,
+                val_ratio=0.20,
+                test_ratio=0.10,
+                require_all_classes_in_splits=True,
+            ),
+        )
+        self.assertTrue(res_single_kf.validation.is_valid)
+
+        # 2. Two-class dataset (Neutral absent from source): does NOT require Neutral
+        two_cls_df = _make_synthetic_reviews(40, seed=72)
+        two_cls_df["Score"] = [1] * 12 + [5] * 28
+        two_cls_labeled = apply_label_engineering(two_cls_df).df
+        res_two = split_dataset(
+            two_cls_labeled, config=SplittingConfig(require_all_classes_in_splits=True)
+        )
+        self.assertTrue(res_two.validation.is_valid)
+        self.assertEqual(set(res_two.train_df["sentiment"].unique()), {"Negative", "Positive"})
+        self.assertEqual(set(res_two.val_df["sentiment"].unique()), {"Negative", "Positive"})
+        self.assertEqual(set(res_two.test_df["sentiment"].unique()), {"Negative", "Positive"})
+
+        # 3. One-member class: impossible under require_all_classes_in_splits=True, allowed with warning when False
+        one_member_df = _make_synthetic_reviews(30, seed=73)
+        one_member_df["Score"] = [5] * 20 + [1] * 9 + [3] * 1
+        one_member_labeled = apply_label_engineering(one_member_df).df
+        with self.assertRaises(ValueError) as ctx:
+            split_dataset(one_member_labeled, config=SplittingConfig(require_all_classes_in_splits=True))
+        self.assertIn("Neutral", str(ctx.exception))
+
+        res_one_perm = split_dataset(
+            one_member_labeled, config=SplittingConfig(require_all_classes_in_splits=False)
+        )
+        self.assertTrue(res_one_perm.validation.is_valid)
+        self.assertEqual(res_one_perm.validation.status, "PASSED_WITH_WARNINGS")
+        self.assertFalse(res_one_perm.validation.checks["all_source_classes_present_in_all_splits"])
+        self.assertTrue(len(res_one_perm.validation.checks["missing_classes_by_split"]) >= 2)
+
+        # 4. Insufficient groups per class for StratifiedGroupKFold detected BEFORE execution
+        few_cls_df = _make_synthetic_reviews(40, seed=74)
+        few_cls_df["Score"] = [5] * 24 + [1] * 12 + [3] * 4  # only 4 Neutral groups for 10 folds
+        few_cls_labeled = apply_label_engineering(few_cls_df).df
+        with self.assertRaises(ValueError) as kf_ctx:
+            split_dataset(
+                few_cls_labeled,
+                config=SplittingConfig(
+                    strategy="stratified_group_kfold",
+                    n_splits_kfold=10,
+                    kfold_allocation=(7, 2, 1),
+                    train_ratio=0.70,
+                    val_ratio=0.20,
+                    test_ratio=0.10,
+                    require_all_classes_in_splits=True,
+                ),
+            )
+        self.assertIn("infeasible", str(kf_ctx.exception).lower())
+        self.assertIn("Neutral", str(kf_ctx.exception))
+
+        # 5. Missing class in val/test caught explicitly by validate_splits() under require_all_classes_in_splits=True
+        base_res = split_dataset(
+            few_cls_labeled, config=SplittingConfig(require_all_classes_in_splits=True)
+        )
+        full_with_grp = pd.concat([base_res.train_df, base_res.val_df, base_res.test_df]).sort_index()
+        # Move all Neutral rows from val into train -> val now misses Neutral while preserving row counts/groups
+        val_neutrals = base_res.val_df[base_res.val_df["sentiment"] == "Neutral"]
+        tr_plus = pd.concat([base_res.train_df, val_neutrals])
+        va_minus = base_res.val_df[base_res.val_df["sentiment"] != "Neutral"]
+        strict_val = validate_splits(
+            full_with_grp,
+            tr_plus,
+            va_minus,
+            base_res.test_df,
+            config=SplittingConfig(require_all_classes_in_splits=True),
+        )
+        self.assertFalse(strict_val.is_valid)
+        self.assertEqual(strict_val.status, "FAILED")
+        self.assertEqual(strict_val.checks["missing_classes_by_split"], {"val": ["Neutral"]})
+
+        perm_val = validate_splits(
+            full_with_grp,
+            tr_plus,
+            va_minus,
+            base_res.test_df,
+            config=SplittingConfig(require_all_classes_in_splits=False),
+        )
+        self.assertTrue(perm_val.is_valid)
+        self.assertEqual(perm_val.status, "PASSED_WITH_WARNINGS")
+
     def test_stratified_group_kfold_strategy_and_too_few_groups_error(self) -> None:
-        df = _make_synthetic_reviews(80, seed=21)
+        df = _make_synthetic_reviews(120, seed=21)
+        # Ensure >= 10 groups per class so 10-fold stratification is feasible
+        df["Score"] = [1] * 20 + [3] * 20 + [5] * 80
         labeled = apply_label_engineering(df).df
         cfg_kf = SplittingConfig(
             strategy="stratified_group_kfold",
@@ -364,10 +692,12 @@ class TestDataSplitting(unittest.TestCase):
             train_ratio=0.70,
             val_ratio=0.20,
             test_ratio=0.10,
+            require_all_classes_in_splits=True,
         )
         res_kf = split_dataset(labeled, config=cfg_kf)
         self.assertTrue(res_kf.validation.is_valid)
         self.assertEqual(res_kf.validation.checks["normalized_text_overlap_count"], 0)
+        self.assertTrue(res_kf.validation.checks["all_source_classes_present_in_all_splits"])
 
         # Fewer than 3 groups raises ValueError
         too_few = _make_synthetic_reviews(4)
@@ -436,6 +766,8 @@ class TestPhase03IntegrationAndConfig(unittest.TestCase):
         self.assertEqual(lbl_cfg.target_column, "sentiment")
         self.assertEqual(lbl_cfg.encoded_target_column, "label")
         self.assertEqual(lbl_cfg.label_encoding, {"Negative": 0, "Neutral": 1, "Positive": 2})
+        self.assertFalse(lbl_cfg.allow_string_scores)
+        self.assertTrue(spl_cfg.require_all_classes_in_splits)
         self.assertAlmostEqual(spl_cfg.train_ratio + spl_cfg.val_ratio + spl_cfg.test_ratio, 1.0)
         self.assertEqual(spl_cfg.random_seed, 42)
 
@@ -507,6 +839,28 @@ class TestPhase03IntegrationAndConfig(unittest.TestCase):
             self.assertIn("label", tr.columns)
             self.assertIn("text_group_id", tr.columns)
             self.assertIn("Score", tr.columns)
+
+    def test_f01_end_to_end_pipeline_with_non_unique_index(self) -> None:
+        df = _make_synthetic_reviews(60, seed=88)
+        df["Score"] = [1] * 15 + [3] * 12 + [5] * 33
+        df.index = [i % 15 for i in range(60)]
+        self.assertFalse(df.index.is_unique)
+
+        res = run_phase03_pipeline(
+            df=df,
+            label_config=LabelEngineeringConfig(),
+            split_config=SplittingConfig(random_seed=42),
+            validate_input=False,
+            save_outputs=False,
+        )
+        self.assertTrue(res.labeling_result.validation.is_valid)
+        self.assertTrue(res.split_result.validation.is_valid)
+        self.assertEqual(
+            len(res.split_result.train_df)
+            + len(res.split_result.val_df)
+            + len(res.split_result.test_df),
+            60,
+        )
 
 
 if __name__ == "__main__":

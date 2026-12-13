@@ -65,6 +65,7 @@ label_engineering:
   preserve_source_column: true
   allow_overwrite: false
   invalid_score_policy: "raise"   # "raise" | "exclude"
+  allow_string_scores: false      # explicit policy: reject stringified numeric ratings unless enabled
   empty_text_policy: "raise"      # "raise" | "exclude" | "keep"
   sentiment_mapping:
     1: "Negative"
@@ -87,6 +88,7 @@ splitting:
   random_seed: 42
   n_splits_kfold: 20
   kfold_allocation: [14, 3, 3]
+  require_all_classes_in_splits: true  # require every present source class to appear in train/val/test
   text_column: "Text"
   group_column: "text_group_id"
   target_column: "sentiment"

@@ -4,10 +4,12 @@ This module implements Phase 03 label generation in a deterministic, configurabl
 and non-destructive manner:
 
 - Reads centralized target mapping and encoding rules from ``configs/data_config.yaml``.
-- Inspects and validates the original ``Score`` column and review ``Text`` quality.
-- Enforces explicit, configurable policies for invalid/missing ratings and
-  missing/empty review text (raising clear errors or recording structured exclusions).
-- Preserves the original ``Score`` column for full traceability.
+- Inspects and validates the original ``Score`` column and review ``Text`` quality
+  using strictly positional operations (safe on non-unique DataFrame indices).
+- Enforces explicit, configurable policies for invalid/missing ratings, stringified
+  numeric ratings (``allow_string_scores``), and missing/empty review text.
+- Preserves the original ``Score`` column and input DataFrame index for full
+  traceability without mutating the input DataFrame.
 - Generates both human-readable sentiment names (``sentiment``) and numeric
   model-ready class IDs (``label``).
 - Validates the resulting labels and computes dynamic class-distribution summaries.
@@ -16,6 +18,7 @@ and non-destructive manner:
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -43,6 +46,9 @@ DEFAULT_LABEL_ENCODING: dict[str, int] = {
 
 VALID_INVALID_SCORE_POLICIES: frozenset[str] = frozenset({"raise", "exclude"})
 VALID_EMPTY_TEXT_POLICIES: frozenset[str] = frozenset({"raise", "exclude", "keep"})
+# Strict pattern for well-formed integer strings when allow_string_scores=True
+# (accepts e.g. "5", " 4 ", "3.0"; rejects "five", "2.5", "1e2", "nan", "inf", "5_0")
+_STRICT_INT_STRING_RE = re.compile(r"^[+-]?\d+(?:\.0+)?$")
 
 
 def _pct(count: int, total: int, decimals: int = 4) -> float:
@@ -57,6 +63,17 @@ def _is_strict_int(value: Any) -> bool:
     return isinstance(value, (int, np.integer)) and not isinstance(value, (bool, np.bool_))
 
 
+def _parse_strict_string_score(value: str) -> int | None:
+    """Parse a well-formed integer string (e.g. '5', ' 4 ', '3.0'), or return None."""
+    stripped = value.strip()
+    if not stripped or not _STRICT_INT_STRING_RE.match(stripped):
+        return None
+    if "." in stripped:
+        int_part = stripped.split(".", 1)[0]
+        return int(int_part)
+    return int(stripped)
+
+
 @dataclass(frozen=True)
 class LabelEngineeringConfig:
     """Centralized, validated configuration for Phase 03 label engineering."""
@@ -69,6 +86,7 @@ class LabelEngineeringConfig:
     preserve_source_column: bool = True
     allow_overwrite: bool = False
     invalid_score_policy: str = "raise"
+    allow_string_scores: bool = False
     empty_text_policy: str = "raise"
     sentiment_mapping: dict[int, str] = field(
         default_factory=lambda: dict(DEFAULT_SENTIMENT_MAPPING)
@@ -104,6 +122,11 @@ class LabelEngineeringConfig:
         if not self.preserve_source_column:
             raise ValueError(
                 "preserve_source_column must be True to maintain original Score traceability."
+            )
+
+        if not isinstance(self.allow_string_scores, bool):
+            raise ValueError(
+                f"allow_string_scores must be a bool, got {self.allow_string_scores!r}."
             )
 
         if self.invalid_score_policy not in VALID_INVALID_SCORE_POLICIES:
@@ -166,6 +189,7 @@ class LabelEngineeringConfig:
             "preserve_source_column": self.preserve_source_column,
             "allow_overwrite": self.allow_overwrite,
             "invalid_score_policy": self.invalid_score_policy,
+            "allow_string_scores": self.allow_string_scores,
             "empty_text_policy": self.empty_text_policy,
             "sentiment_mapping": {int(k): str(v) for k, v in sorted(self.sentiment_mapping.items())},
             "label_encoding": {str(k): int(v) for k, v in self.label_encoding.items()},
@@ -219,6 +243,7 @@ def load_label_config(
         preserve_source_column=bool(section.get("preserve_source_column", True)),
         allow_overwrite=bool(section.get("allow_overwrite", False)),
         invalid_score_policy=str(section.get("invalid_score_policy", "raise")),
+        allow_string_scores=bool(section.get("allow_string_scores", False)),
         empty_text_policy=str(section.get("empty_text_policy", "raise")),
         sentiment_mapping=parsed_mapping,
         label_encoding=parsed_encoding,
@@ -314,22 +339,38 @@ class LabelingResult:
 def _analyze_score_series(
     series: pd.Series,
     valid_scores: set[int],
-) -> tuple[pd.Series, pd.Series, dict[str, Any]]:
-    """Inspect ``Score`` series without mutating it.
+    allow_string_scores: bool = False,
+) -> tuple[np.ndarray, pd.Series, dict[str, Any]]:
+    """Inspect ``Score`` series positionally without mutating it.
+
+    Operates on a positional ``RangeIndex`` view so duplicate index labels in
+    the caller's DataFrame can never trigger index-alignment failures.
+
+    Parameters
+    ----------
+    series : pd.Series
+        Input rating series.
+    valid_scores : set[int]
+        Allowed integer rating keys (e.g., ``{1, 2, 3, 4, 5}``).
+    allow_string_scores : bool, optional
+        When ``False`` (default), string values (including numeric strings like
+        ``"5"``) are explicitly rejected as non-numeric. When ``True``, well-formed
+        integer strings matching ``^[+-]?\\d+(?:\\.0+)?$`` (after stripping) are
+        accepted, while malformed strings (``"five"``, ``"2.5"``, ``"nan"``,
+        ``"1e2"``, ``"5 stars"``) remain rejected.
 
     Returns
     -------
-    valid_mask : pd.Series (bool)
-        True for rows whose score is a valid integer present in ``valid_scores``.
+    valid_mask : np.ndarray (bool)
+        Positional boolean mask of length ``len(series)``.
     parsed_scores : pd.Series (Int64)
-        Nullable integer series of parsed valid scores (pd.NA where invalid).
+        Positional ``RangeIndex`` nullable integer series of parsed valid scores
+        (``pd.NA`` where invalid).
     diagnostics : dict[str, Any]
-        Detailed counts of missing, boolean/non-numeric, non-integer, and unmapped values.
+        Detailed counts of missing, boolean/non-numeric, string, non-integer,
+        and unmapped values.
     """
     n_rows = len(series)
-    is_missing = series.isna()
-    missing_count = int(is_missing.sum())
-
     if pd.api.types.is_bool_dtype(series.dtype):
         raise TypeError(
             f"Unexpected boolean dtype '{series.dtype}' for rating column '{series.name}'."
@@ -339,65 +380,150 @@ def _analyze_score_series(
             f"Unexpected datetime dtype '{series.dtype}' for rating column '{series.name}'."
         )
 
-    is_bool_entry = pd.Series(False, index=series.index)
-    if pd.api.types.is_object_dtype(series.dtype):
-        non_null_mask = ~is_missing
-        is_bool_entry.loc[non_null_mask] = series.loc[non_null_mask].map(
-            lambda v: isinstance(v, (bool, np.bool_))
-        )
+    # Work strictly on a positional RangeIndex copy to guarantee safety on duplicate indices
+    work = series.reset_index(drop=True)
+    is_missing = work.isna().to_numpy(dtype=bool)
+    missing_count = int(is_missing.sum())
 
-    candidate = series.where(~(is_missing | is_bool_entry), other=np.nan)
-    numeric = pd.to_numeric(candidate, errors="coerce")
+    is_bool_entry = np.zeros(n_rows, dtype=bool)
+    is_string_entry = np.zeros(n_rows, dtype=bool)
+    non_numeric_mask = np.zeros(n_rows, dtype=bool)
+    non_integer_mask = np.zeros(n_rows, dtype=bool)
+    out_of_mapping_mask = np.zeros(n_rows, dtype=bool)
+    valid_mask = np.zeros(n_rows, dtype=bool)
+    parsed_int = pd.Series(pd.NA, index=range(n_rows), dtype="Int64")
 
-    non_numeric_mask = (~is_missing) & (is_bool_entry | numeric.isna())
-    numeric_present = numeric.notna()
+    # Fast vectorized path for pure integer or float numeric dtypes
+    if pd.api.types.is_integer_dtype(work.dtype):
+        non_null_pos = np.flatnonzero(~is_missing)
+        if non_null_pos.size > 0:
+            vals = work.iloc[non_null_pos].to_numpy(dtype=np.int64)
+            in_map = np.isin(vals, list(valid_scores))
+            valid_pos = non_null_pos[in_map]
+            out_pos = non_null_pos[~in_map]
+            valid_mask[valid_pos] = True
+            out_of_mapping_mask[out_pos] = True
+            parsed_int.iloc[valid_pos] = vals[in_map]
+    elif pd.api.types.is_float_dtype(work.dtype):
+        non_null_pos = np.flatnonzero(~is_missing)
+        if non_null_pos.size > 0:
+            fvals = work.iloc[non_null_pos].to_numpy(dtype=np.float64)
+            finite = np.isfinite(fvals)
+            non_numeric_mask[non_null_pos[~finite]] = True
 
-    is_finite = pd.Series(False, index=series.index)
-    if numeric_present.any():
-        finite_vals = np.isfinite(numeric.loc[numeric_present].to_numpy(dtype=float))
-        is_finite.loc[numeric_present] = finite_vals
+            fin_pos = non_null_pos[finite]
+            fin_vals = fvals[finite]
+            is_int = (fin_vals % 1.0) == 0.0
+            non_integer_mask[fin_pos[~is_int]] = True
 
-    non_finite_mask = numeric_present & (~is_finite)
-    non_numeric_or_bool_mask = non_numeric_mask | non_finite_mask
+            int_pos = fin_pos[is_int]
+            int_vals = fin_vals[is_int].astype(np.int64)
+            in_map = np.isin(int_vals, list(valid_scores))
+            valid_pos = int_pos[in_map]
+            out_of_mapping_mask[int_pos[~in_map]] = True
+            valid_mask[valid_pos] = True
+            parsed_int.iloc[valid_pos] = int_vals[in_map]
+    else:
+        # Object / String / mixed dtype path: inspect each non-null entry explicitly
+        parsed_values_list: list[int] = []
+        parsed_positions_list: list[int] = []
+        raw_values = work.tolist()
 
-    finite_mask = numeric_present & is_finite
-    is_integer = pd.Series(False, index=series.index)
-    if finite_mask.any():
-        is_integer.loc[finite_mask] = (numeric.loc[finite_mask] % 1) == 0
+        for pos, val in enumerate(raw_values):
+            if is_missing[pos]:
+                continue
+            if isinstance(val, (bool, np.bool_)):
+                is_bool_entry[pos] = True
+                non_numeric_mask[pos] = True
+                continue
+            if isinstance(val, str):
+                is_string_entry[pos] = True
+                if not allow_string_scores:
+                    non_numeric_mask[pos] = True
+                    continue
+                parsed_str_int = _parse_strict_string_score(val)
+                if parsed_str_int is None:
+                    # Distinguish float-like non-integer strings (e.g. "2.5") from malformed strings
+                    stripped = val.strip()
+                    try:
+                        f_test = float(stripped)
+                    except ValueError:
+                        non_numeric_mask[pos] = True
+                    else:
+                        if (
+                            np.isfinite(f_test)
+                            and ("e" not in stripped.lower())
+                            and ("_" not in stripped)
+                            and (f_test % 1.0 != 0.0)
+                        ):
+                            non_integer_mask[pos] = True
+                        else:
+                            non_numeric_mask[pos] = True
+                    continue
+                if parsed_str_int in valid_scores:
+                    valid_mask[pos] = True
+                    parsed_positions_list.append(pos)
+                    parsed_values_list.append(parsed_str_int)
+                else:
+                    out_of_mapping_mask[pos] = True
+                continue
+            if isinstance(val, (int, np.integer)):
+                ival = int(val)
+                if ival in valid_scores:
+                    valid_mask[pos] = True
+                    parsed_positions_list.append(pos)
+                    parsed_values_list.append(ival)
+                else:
+                    out_of_mapping_mask[pos] = True
+                continue
+            if isinstance(val, (float, np.floating)):
+                fval = float(val)
+                if not np.isfinite(fval):
+                    non_numeric_mask[pos] = True
+                elif fval % 1.0 != 0.0:
+                    non_integer_mask[pos] = True
+                else:
+                    ival = int(fval)
+                    if ival in valid_scores:
+                        valid_mask[pos] = True
+                        parsed_positions_list.append(pos)
+                        parsed_values_list.append(ival)
+                    else:
+                        out_of_mapping_mask[pos] = True
+                continue
+            non_numeric_mask[pos] = True
 
-    non_integer_mask = finite_mask & (~is_integer)
-    int_mask = finite_mask & is_integer
+        if parsed_positions_list:
+            parsed_int.iloc[parsed_positions_list] = np.asarray(parsed_values_list, dtype=np.int64)
 
-    parsed_int = pd.Series(pd.NA, index=series.index, dtype="Int64")
-    if int_mask.any():
-        parsed_int.loc[int_mask] = numeric.loc[int_mask].astype("int64")
-
-    in_mapping_mask = pd.Series(False, index=series.index)
-    if int_mask.any():
-        in_mapping_mask.loc[int_mask] = parsed_int.loc[int_mask].isin(valid_scores)
-
-    out_of_mapping_mask = int_mask & (~in_mapping_mask)
-
-    valid_mask = in_mapping_mask.fillna(False)
-    valid_vals = parsed_int.loc[valid_mask].astype("int64")
+    valid_vals = parsed_int.iloc[np.flatnonzero(valid_mask)].astype("int64")
     val_counts = {int(k): int(v) for k, v in valid_vals.value_counts().sort_index().items()}
     val_pcts = {k: _pct(v, n_rows) for k, v in val_counts.items()}
 
-    unexpected_values: list[Any] = []
     invalid_mask = ~valid_mask
+    unexpected_values: list[Any] = []
     if invalid_mask.any():
-        sample_invalid = series.loc[invalid_mask].dropna().unique().tolist()[:10]
-        unexpected_values = [
-            v.item() if isinstance(v, np.generic) else v for v in sample_invalid
-        ]
+        invalid_positions = np.flatnonzero(invalid_mask & (~is_missing))
+        seen_repr: set[str] = set()
+        for pos in invalid_positions:
+            raw_v = work.iloc[pos]
+            item_v = raw_v.item() if isinstance(raw_v, np.generic) else raw_v
+            key = f"{type(item_v).__name__}:{item_v!r}"
+            if key not in seen_repr:
+                seen_repr.add(key)
+                unexpected_values.append(item_v)
+                if len(unexpected_values) >= 10:
+                    break
 
     diagnostics: dict[str, Any] = {
         "column": str(series.name),
         "dtype": str(series.dtype),
+        "allow_string_scores": bool(allow_string_scores),
         "total_rows": int(n_rows),
         "valid_score_rows": int(valid_mask.sum()),
         "missing_count": missing_count,
-        "non_numeric_or_boolean_count": int(non_numeric_or_bool_mask.sum()),
+        "string_value_count": int(is_string_entry.sum()),
+        "non_numeric_or_boolean_count": int(non_numeric_mask.sum()),
         "boolean_value_count": int(is_bool_entry.sum()),
         "non_integer_count": int(non_integer_mask.sum()),
         "out_of_mapping_count": int(out_of_mapping_mask.sum()),
@@ -407,13 +533,14 @@ def _analyze_score_series(
         "valid_value_percentages": val_pcts,
         "unexpected_value_samples": unexpected_values,
     }
-    return valid_mask, parsed_int.where(valid_mask, pd.NA), diagnostics
+    return valid_mask, parsed_int, diagnostics
 
 
 def inspect_score_column(
     df: pd.DataFrame,
     score_col: str = "Score",
     expected_scores: set[int] | None = None,
+    allow_string_scores: bool = False,
 ) -> dict[str, Any]:
     """Perform read-only inspection of the rating column before labeling."""
     if not isinstance(df, pd.DataFrame) or df.empty:
@@ -421,29 +548,39 @@ def inspect_score_column(
     if score_col not in df.columns:
         raise ValueError(f"Required rating column '{score_col}' not found in DataFrame.")
     valid_set = expected_scores if expected_scores is not None else set(DEFAULT_SENTIMENT_MAPPING)
-    _, _, diagnostics = _analyze_score_series(df[score_col], valid_scores=valid_set)
+    _, _, diagnostics = _analyze_score_series(
+        df[score_col],
+        valid_scores=valid_set,
+        allow_string_scores=allow_string_scores,
+    )
     return diagnostics
 
 
-def _analyze_text_usability(series: pd.Series) -> tuple[pd.Series, dict[str, int]]:
-    """Identify missing, non-string, and blank/whitespace-only review texts."""
-    is_missing = series.isna()
-    non_null = series.loc[~is_missing]
+def _analyze_text_usability(series: pd.Series) -> tuple[np.ndarray, dict[str, int]]:
+    """Identify missing, non-string, and blank/whitespace-only review texts positionally."""
+    n_rows = len(series)
+    work = series.reset_index(drop=True)
+    is_missing = work.isna().to_numpy(dtype=bool)
+    is_non_string = np.zeros(n_rows, dtype=bool)
+    is_blank = np.zeros(n_rows, dtype=bool)
 
-    is_non_string = pd.Series(False, index=series.index)
-    is_blank = pd.Series(False, index=series.index)
-
-    if not non_null.empty:
+    non_null_pos = np.flatnonzero(~is_missing)
+    if non_null_pos.size > 0:
+        non_null = work.iloc[non_null_pos]
         inferred = pd.api.types.infer_dtype(non_null, skipna=True)
         if inferred in ("string", "empty"):
-            stripped_empty = non_null.str.strip() == ""
-            is_blank.loc[non_null.index] = stripped_empty.fillna(False)
+            stripped_empty = (non_null.str.strip() == "").fillna(False).to_numpy(dtype=bool)
+            is_blank[non_null_pos] = stripped_empty
         else:
-            str_flags = non_null.map(lambda v: isinstance(v, str))
-            is_non_string.loc[non_null.index] = ~str_flags
-            str_only = non_null.loc[str_flags]
-            if not str_only.empty:
-                is_blank.loc[str_only.index] = str_only.str.strip() == ""
+            raw_vals = non_null.tolist()
+            str_flags = np.fromiter((isinstance(v, str) for v in raw_vals), dtype=bool, count=len(raw_vals))
+            is_non_string[non_null_pos[~str_flags]] = True
+            str_pos = non_null_pos[str_flags]
+            if str_pos.size > 0:
+                blank_flags = np.fromiter(
+                    (work.iloc[p].strip() == "" for p in str_pos), dtype=bool, count=str_pos.size
+                )
+                is_blank[str_pos] = blank_flags
 
     unusable = is_missing | is_non_string | is_blank
     stats = {
@@ -479,14 +616,21 @@ def validate_labels(
         return LabelValidationResult(errors=errors, warnings=warnings, stats={})
 
     n_retained = len(df)
-    src_s = df[config.source_column]
-    sent_s = df[config.target_column]
-    enc_s = df[config.encoded_target_column]
+    # Use positional RangeIndex copies so duplicate index labels never break comparisons
+    src_s = df[config.source_column].reset_index(drop=True)
+    sent_s = df[config.target_column].reset_index(drop=True)
+    enc_s = df[config.encoded_target_column].reset_index(drop=True)
+
+    if not df.index.is_unique:
+        warnings.append(
+            "Input DataFrame contains non-unique index labels; label validation executed "
+            "positionally while preserving original row order."
+        )
 
     if original_df is not None:
         if config.source_column not in original_df.columns:
             errors.append(f"Original source column '{config.source_column}' missing from original_df.")
-        elif len(original_df) != n_retained or not src_s.reset_index(drop=True).equals(
+        elif len(original_df) != n_retained or not src_s.equals(
             original_df[config.source_column].reset_index(drop=True)
         ):
             errors.append(
@@ -524,18 +668,31 @@ def validate_labels(
             f"got '{enc_s.dtype}'."
         )
 
+    # Parse source scores with the configured string-score policy for 1-to-1 verification
+    valid_score_mask, parsed_src_scores, _ = _analyze_score_series(
+        src_s,
+        valid_scores=set(config.sentiment_mapping.keys()),
+        allow_string_scores=config.allow_string_scores,
+    )
+    if not valid_score_mask.all():
+        n_bad_retained = int((~valid_score_mask).sum())
+        errors.append(
+            f"Retained source column '{config.source_column}' contains {n_bad_retained:,} "
+            f"invalid or unmapped rating(s) under allow_string_scores={config.allow_string_scores}."
+        )
+
     # Verify exact 1-to-1 consistency between sentiment string, encoded ID, and source Score
     if not errors:
         expected_enc = sent_s.map(config.label_encoding)
-        mismatch_enc = int((expected_enc != enc_s).sum())
+        mismatch_enc = int((expected_enc.to_numpy() != enc_s.to_numpy()).sum())
         if mismatch_enc > 0:
             errors.append(
                 f"Found {mismatch_enc:,} row(s) where '{config.encoded_target_column}' "
                 f"does not match '{config.target_column}'."
             )
 
-        expected_sent = pd.to_numeric(src_s, errors="coerce").astype("int64").map(config.sentiment_mapping)
-        mismatch_src = int((expected_sent != sent_s).sum())
+        expected_sent = parsed_src_scores.astype("int64").map(config.sentiment_mapping)
+        mismatch_src = int((expected_sent.to_numpy() != sent_s.to_numpy()).sum())
         if mismatch_src > 0:
             errors.append(
                 f"Found {mismatch_src:,} row(s) where '{config.target_column}' "
@@ -583,7 +740,7 @@ def validate_labels(
 
     score_counts = {
         int(k): int(v)
-        for k, v in pd.to_numeric(src_s, errors="coerce").dropna().astype("int64").value_counts().sort_index().items()
+        for k, v in parsed_src_scores.dropna().astype("int64").value_counts().sort_index().items()
     }
 
     stats: dict[str, Any] = {
@@ -606,6 +763,9 @@ def validate_labels(
             if score_inspection
             else 0
         ),
+        "string_score_count": (
+            int(score_inspection.get("string_value_count", 0)) if score_inspection else 0
+        ),
         "exclusions": [rec.to_dict() for rec in (exclusions or [])],
     }
 
@@ -619,14 +779,9 @@ def apply_label_engineering(
 ) -> LabelingResult:
     """Apply Phase 03 label engineering without mutating the input DataFrame.
 
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input DataFrame containing at least ``source_column`` and ``text_column``.
-    config : LabelEngineeringConfig | None, optional
-        Explicit label engineering configuration. When omitted, loaded from ``config_path``.
-    config_path : str | Path, optional
-        Path to ``data_config.yaml`` used when ``config`` is ``None``.
+    Safe for DataFrames with non-unique index labels: all internal masks and
+    assignments operate positionally while preserving the original index on
+    retained and excluded output rows.
     """
     cfg = config if config is not None else load_label_config(config_path)
     cfg.validate()
@@ -656,10 +811,11 @@ def apply_label_engineering(
     n_input = len(df)
     valid_score_set = set(cfg.sentiment_mapping.keys())
     valid_score_mask, parsed_scores, score_diag = _analyze_score_series(
-        df[cfg.source_column], valid_scores=valid_score_set
+        df[cfg.source_column],
+        valid_scores=valid_score_set,
+        allow_string_scores=cfg.allow_string_scores,
     )
 
-    # Reject completely broken Score column types regardless of exclusion policy
     if score_diag["boolean_value_count"] > 0 and cfg.invalid_score_policy == "raise":
         raise ValueError(
             f"Column '{cfg.source_column}' contains {score_diag['boolean_value_count']:,} "
@@ -669,6 +825,7 @@ def apply_label_engineering(
         raise ValueError(
             f"Column '{cfg.source_column}' contains 0 valid ratings matching "
             f"{sorted(valid_score_set)} (dtype={score_diag['dtype']}, "
+            f"allow_string_scores={cfg.allow_string_scores}, "
             f"samples={score_diag['unexpected_value_samples']})."
         )
 
@@ -679,7 +836,9 @@ def apply_label_engineering(
         if cfg.invalid_score_policy == "raise":
             raise ValueError(
                 f"Column '{cfg.source_column}' contains {n_bad_score:,} missing or invalid "
-                f"rating(s): missing={score_diag['missing_count']:,}, "
+                f"rating(s) (allow_string_scores={cfg.allow_string_scores}): "
+                f"missing={score_diag['missing_count']:,}, "
+                f"string_values={score_diag['string_value_count']:,}, "
                 f"non_numeric_or_bool={score_diag['non_numeric_or_boolean_count']:,}, "
                 f"non_integer={score_diag['non_integer_count']:,}, "
                 f"out_of_mapping={score_diag['out_of_mapping_count']:,}, "
@@ -702,7 +861,6 @@ def apply_label_engineering(
         )
 
     unusable_text_mask, text_diag = _analyze_text_usability(df[cfg.text_column])
-    # Evaluate text exclusions only among rows not already excluded by invalid score
     remaining_unusable_text_mask = unusable_text_mask & valid_score_mask
     if unusable_text_mask.any():
         if cfg.empty_text_policy == "raise":
@@ -738,15 +896,19 @@ def apply_label_engineering(
     if not retained_mask.any():
         raise ValueError("No eligible rows remain after applying label engineering policies.")
 
-    retained_df = df.loc[retained_mask].copy()
-    excluded_df = df.loc[~retained_mask].copy()
+    retained_pos = np.flatnonzero(retained_mask)
+    excluded_pos = np.flatnonzero(~retained_mask)
 
-    # Map validated integer scores without modifying the preserved source Score column
-    score_keys = parsed_scores.loc[retained_mask].astype("int64")
-    retained_df[cfg.target_column] = score_keys.map(cfg.sentiment_mapping)
-    retained_df[cfg.encoded_target_column] = (
-        retained_df[cfg.target_column].map(cfg.label_encoding).astype("int64")
-    )
+    retained_df = df.iloc[retained_pos].copy()
+    excluded_df = df.iloc[excluded_pos].copy()
+
+    # Map validated integer scores positionally without modifying preserved Score or relying on index alignment
+    score_keys_pos = parsed_scores.iloc[retained_pos].astype("int64")
+    sent_arr = score_keys_pos.map(cfg.sentiment_mapping).to_numpy()
+    enc_arr = pd.Series(sent_arr).map(cfg.label_encoding).to_numpy(dtype=np.int64)
+
+    retained_df[cfg.target_column] = sent_arr
+    retained_df[cfg.encoded_target_column] = enc_arr
 
     # Report duplicate record counts transparently (never silently discarded here)
     exact_dup_count = int(retained_df.duplicated(keep="first").sum())
@@ -761,7 +923,7 @@ def apply_label_engineering(
     validation = validate_labels(
         df=retained_df,
         config=cfg,
-        original_df=df.loc[retained_mask],
+        original_df=df.iloc[retained_pos],
         exclusions=exclusions,
         score_inspection=score_diag,
         input_row_count=n_input,
@@ -769,8 +931,8 @@ def apply_label_engineering(
     if not validation.is_valid:
         raise ValueError(f"Label validation failed:\n{validation.summary()}")
 
-    # Cross-tabulate Score -> Sentiment dynamically
-    crosstab = pd.crosstab(score_keys, retained_df[cfg.target_column])
+    # Cross-tabulate Score -> Sentiment positionally (safe for non-unique indices)
+    crosstab = pd.crosstab(score_keys_pos.to_numpy(), sent_arr)
     score_to_sentiment_counts = {
         int(score_val): {str(sent_col): int(crosstab.loc[score_val, sent_col]) for sent_col in crosstab.columns}
         for score_val in crosstab.index

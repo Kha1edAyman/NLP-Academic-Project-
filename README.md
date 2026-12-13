@@ -28,10 +28,21 @@ Full schema, data quality findings, and EDA documentation are maintained in [`do
 
 ## Quickstart
 
-### 1. Install Dependencies
+### 1. Create a Virtual Environment & Install Dependencies
+
+Runtime dependencies (data access, validation, EDA, labeling, and splitting):
 
 ```bash
+python -m venv .venv
+# Windows (PowerShell): .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+Development & testing dependencies (adds `pytest` and Jupyter notebook execution tools without polluting production requirements):
+
+```bash
+pip install -r requirements-dev.txt
 ```
 
 ### 2. Load & Validate the Dataset
@@ -45,21 +56,31 @@ result = validate_dataset(df)
 print(result.summary())
 ```
 
-### 3. Run Unit Tests
+### 3. Run Phase 03 (Label Engineering & Data Splitting)
+
+```bash
+python scripts/run_phase03.py
+```
+
+### 4. Run Automated Tests
 
 Tests use small synthetic DataFrames and do not download the full Hugging Face dataset:
 
 ```bash
-python -m unittest discover -s tests -p "test_data.py" -v
+# With pytest (installed via requirements-dev.txt)
+pytest -v
+
+# Or using Python's built-in unittest runner
+python -m unittest discover -s tests -v
 ```
 
-### 4. Phase 01 & Phase 02 Deliverables
+### 5. Completed Deliverables (Phases 01–03)
 
 - **Data Loader & Checksum Utilities:** `src/data/loader.py`
 - **Reusable Data Validation Module:** `src/data/validation.py`
-- **Data Configuration (Pinned Revision & Schema):** `configs/data_config.yaml`
-- **Phase 01 Notebook:** `notebooks/01_data_understanding.ipynb`
-- **Phase 02 Notebook:** `notebooks/02_eda.ipynb`
-- **Dataset Documentation:** `docs/dataset_documentation.md`
-- **Unit Tests:** `tests/test_data.py`
+- **Phase 03 Labeling, Splitting & Pipeline:** `src/data/labeling.py`, `src/data/splitting.py`, `src/data/phase03_pipeline.py`, `scripts/run_phase03.py`
+- **Data Configuration (Pinned Revision, Schema, Labeling & Splitting):** `configs/data_config.yaml`
+- **Notebooks:** `notebooks/01_data_understanding.ipynb`, `notebooks/02_eda.ipynb`, `notebooks/03_label_analysis.ipynb`
+- **Documentation:** `docs/dataset_documentation.md`, `docs/phase03_label_engineering_and_splitting.md`
+- **Unit & Integration Tests:** `tests/test_data.py`, `tests/test_phase03.py`
 - **Generated Figures & Summary Metrics:** `reports/figures/` and `reports/metrics/`

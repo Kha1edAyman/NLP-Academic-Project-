@@ -45,13 +45,15 @@ To prevent inconsistent target definitions across Phases 04–08, Phase 03 stand
 ## 3. Invalid, Missing Rating & Empty Text Policy
 
 All data-quality edge cases are governed by explicit, configurable policies in `configs/data_config.yaml`:
-- **`invalid_score_policy` (`"raise"` default, `"exclude"` optional):**
-  - Rejects boolean dtypes (`TypeError`), non-numeric strings, non-finite floats, non-integer values, and integers outside `sentiment_mapping` keys.
+- **`invalid_score_policy` (`"raise"` default, `"exclude"` optional) & `allow_string_scores` (`false` default):**
+  - Rejects boolean dtypes (`TypeError`), boolean entries, non-finite floats, non-integer values, and integers outside `sentiment_mapping` keys.
+  - Stringified numeric ratings (e.g., `"5"`, `" 4 "`, `"3.0"`) are **explicitly rejected by default** (`allow_string_scores: false`). Setting `allow_string_scores: true` accepts only well-formed stripped integer strings (`^[+-]?\d+(?:\.0+)?$`) while still rejecting malformed strings (`"five"`, `"2.5"`, `"nan"`, `"1e2"`, `"5 stars"`).
   - Under `"raise"`, any invalid or missing rating raises a descriptive `ValueError`.
   - Under `"exclude"`, invalid/missing rows are explicitly excluded and recorded in `ExclusionRecord` entries (`reason`, `policy_setting`, `policy_value`, `affected_rows`, `configurable=True`, `original_record_preserved=True`) without mutating the input DataFrame.
 - **`empty_text_policy` (`"raise"` default, `"exclude"` or `"keep"` optional):**
   - Detects `NaN`/`None`, non-string values, and empty/whitespace-only strings in `Text`.
-  - Under `"keep"`, missing or empty texts are retained and automatically assigned unique singleton groups during splitting so they never merge into one giant group.
+  - Under `"keep"`, empty/missing texts are fingerprinted by their exact non-ID metadata/content columns during splitting: unrelated empty-text rows remain distinct singleton groups, while identical non-ID metadata records with empty text are grouped atomically in the same split so exact-record overlap validation remains fully active without crashing.
+- **Index safety:** All labeling, grouping, splitting, and validation operations execute positionally so DataFrames with non-unique index labels never trigger index-alignment bugs or false row-overlap errors.
 
 **Actual Dataset Result:** `0` missing ratings, `0` invalid ratings, `0` missing/blank `Text` values, and `0` excluded rows across all `568,454` records.
 
@@ -69,12 +71,12 @@ Before splitting, `src/data/splitting.py` computes a temporary grouping key for 
 3. Leading/trailing whitespace trimming (`strip`).
 4. Collapsing repeated whitespace (`\s+` to single space).
 5. **Punctuation preservation** (no stemming, lemmatization, or punctuation stripping before splitting).
-6. **Empty/missing isolation:** Any missing, non-string, or blank normalized text receives a unique per-row sentinel key (`__ISOLATED_EMPTY_ROW_{pos}__`).
+6. **Empty/missing text fingerprinting:** Unusable/empty texts (`None`/`NaN`, blank, whitespace-only, non-string) are fingerprinted by their exact non-ID content columns (`__EMPTY_TEXT_RECORD_{hash}__`) so unrelated empty reviews remain distinct singleton groups while exact duplicate non-ID metadata records stay in the same split.
 
 On the `568,454` reviews, this produces:
 - **`393,173` unique normalized text groups** (merging `406` additional case/whitespace/Unicode variants beyond the `393,579` raw unique texts).
 - **`58,225` multi-row duplicate groups** covering `233,506` rows (`41.0774%`; largest group size `199` rows).
-- **`46` conflicting-sentiment groups** (`167` rows) and **`117` conflicting-score groups** (`418` rows), kept completely intact in their assigned split without altering labels.
+- **`46` conflicting-sentiment groups** (`167` rows) and **`117` conflicting-score groups** (`418` rows), kept completely intact in their assigned split without relabeling or removal and surfaced transparently as a `PASSED_WITH_WARNINGS` validation warning.
 
 ### 4.3 Splitting Algorithm Selection & Justification
 - **Target Ratios & Seed:** `70%` Train / `15%` Validation / `15%` Test with `random_seed = 42`.
@@ -84,7 +86,8 @@ On the `568,454` reviews, this produces:
 - Both `stratified_group_proportional` and `stratified_group_kfold` are supported via `configs/data_config.yaml`, and neither ever falls back to ungrouped random splitting.
 
 ### 4.4 Automated Post-Split Leakage Verification
-Every execution of `split_dataset()` runs `validate_splits()` and verifies:
+- **`require_all_classes_in_splits` (`true` default):** Enforces that every class actually present in the source dataset appears in `train`, `val`, and `test` (without requiring classes absent from the source data, and supporting single-class datasets). Infeasible distributions (e.g., `< 3` distinct groups for a class under proportional splitting, or `< n_splits_kfold` groups per class under `StratifiedGroupKFold`) raise explicit contextualized errors without ever falling back to unsafe random splitting. Setting `require_all_classes_in_splits: false` allows missing-class splits with explicit validation warnings.
+- Every execution of `split_dataset()` runs `validate_splits()` and verifies:
 - Exact row accounting (`397,918 + 85,268 + 85,268 = 568,454`).
 - `0` row index overlaps and `0` primary `Id` overlaps across splits.
 - `0` `text_group_id` overlaps across splits.
@@ -123,6 +126,11 @@ python scripts/run_phase03.py
 
 ### Run Unit & Integration Tests
 ```bash
+# Install development dependencies (includes pytest)
+pip install -r requirements-dev.txt
+
+pytest -v
+# Or without pytest:
 python -m unittest discover -s tests -v
 ```
 

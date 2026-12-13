@@ -107,3 +107,76 @@ splitting:
   test_filename: "test.parquet"
   metadata_filename: "phase03_metadata.json"
   metrics_path: "reports/metrics/phase03_split_summary.json"
+
+preprocessing:
+  id_column: "Id"
+  target_column: "sentiment"
+  encoded_target_column: "label"
+  score_column: "Score"
+  group_column: "text_group_id"
+  compute_token_stats: true
+  train_cleaned_filename: "train_cleaned.parquet"
+  val_cleaned_filename: "val_cleaned.parquet"
+  test_cleaned_filename: "test_cleaned.parquet"
+  cleaning:
+    source_column: "Text"
+    output_column: "cleaned_text"
+    allow_overwrite: false
+    unicode_form: "NFKC"
+    decode_html_entities: true
+    remove_html_tags: true
+    url_policy: "remove"           # "remove" | "placeholder" | "keep"
+    url_placeholder: "urltoken"
+    email_policy: "remove"         # "remove" | "placeholder" | "keep"
+    email_placeholder: "emailtoken"
+    remove_control_chars: true
+    lowercase: true
+    expand_contractions: true
+    normalize_elongated: true
+    max_char_repeat: 2
+    remove_numbers: false
+    punctuation_policy: "space"    # "space" | "remove" | "keep"
+    collapse_whitespace: true
+    strip_whitespace: true
+    missing_text_policy: "empty"   # "empty" | "raise"
+    non_string_policy: "coerce"    # "coerce" | "empty" | "raise"
+    empty_after_cleaning_policy: "keep"  # "keep" | "placeholder" | "raise"
+    empty_placeholder: "emptytoken"
+  tokenizer:
+    strategy: "regex"              # "regex" | "whitespace"
+    token_pattern: "(?u)[^\\W_]+(?:'[^\\W_]+)?"
+    lowercase: true
+    min_token_length: 1
+    max_token_length: null
+    keep_numbers: true
+    remove_stopwords: false
+    preserve_negations: true
+    custom_stopwords: []
+    missing_text_policy: "empty"
+    non_string_policy: "coerce"
+
+feature_engineering:
+  output_dir: "DataSet/processed/phase04"
+  train_tfidf_filename: "X_train_tfidf.npz"
+  val_tfidf_filename: "X_val_tfidf.npz"
+  test_tfidf_filename: "X_test_tfidf.npz"
+  y_train_filename: "y_train.npy"
+  y_val_filename: "y_val.npy"
+  y_test_filename: "y_test.npy"
+  vectorizer_filename: "tfidf_vectorizer.joblib"
+  metadata_filename: "phase04_metadata.json"
+  metrics_path: "reports/metrics/phase04_preprocessing_summary.json"
+  tfidf:
+    ngram_range: [1, 2]
+    min_df: 5
+    max_df: 0.95
+    max_features: 100000
+    sublinear_tf: true
+    norm: "l2"
+    use_idf: true
+    smooth_idf: true
+    lowercase: true
+    stop_words: null               # null | "english_negation_safe" | "english" | [custom...]
+    token_pattern: "(?u)\\b\\w+\\b"
+    use_custom_tokenizer: false
+    dtype: "float32"

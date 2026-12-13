@@ -12,6 +12,7 @@ from src.models.traditional_ml import (
     load_selected_model,
     predict_cleaned_texts,
     run_phase05_pipeline,
+    save_phase05_metrics_reports,
     save_selected_model_artifacts,
 )
 
@@ -22,5 +23,6 @@ __all__ = [
     "load_selected_model",
     "predict_cleaned_texts",
     "run_phase05_pipeline",
+    "save_phase05_metrics_reports",
     "save_selected_model_artifacts",
 ]

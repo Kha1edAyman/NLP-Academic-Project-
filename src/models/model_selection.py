@@ -8,6 +8,7 @@ structurally absent from every function signature in this module.
 from __future__ import annotations
 
 import gc
+import json
 import logging
 import time
 import warnings
@@ -155,18 +156,37 @@ class ModelSelectionResult:
         }
 
 
+def _canonical_params_key(params: Mapping[str, Any]) -> str:
+    """Return a deterministic canonical JSON string for hyperparameter tie-breaking."""
+    return json.dumps(
+        {str(k): params[k] for k in sorted(params.keys(), key=str)},
+        sort_keys=True,
+        default=str,
+    )
+
+
 def _selection_sort_key(
     result: TrainedModelResult,
     primary_metric: str = "f1_macro",
-) -> tuple[float, float, float, float, str]:
-    """Deterministic ranking key (higher is better; faster train time breaks ties)."""
+) -> tuple[float, float, float, str, str, str]:
+    """Deterministic ascending sort key (lower tuple ranks higher; excludes wall-clock time).
+
+    Tie-breaking order:
+    1. Highest validation ``primary_metric`` (default: ``f1_macro``).
+    2. Highest validation ``f1_weighted``.
+    3. Highest validation ``accuracy``.
+    4. Lexicographical ``model_key``.
+    5. Lexicographical canonical hyperparameter JSON serialization.
+    6. Lexicographical ``run_id``.
+    """
     m = result.val_metrics
     return (
-        float(m[primary_metric]),
-        float(m["f1_weighted"]),
-        float(m["accuracy"]),
-        -float(result.train_time_sec),
-        result.run_id,
+        -float(m[primary_metric]),
+        -float(m["f1_weighted"]),
+        -float(m["accuracy"]),
+        str(result.model_key),
+        _canonical_params_key(result.params),
+        str(result.run_id),
     )
 
 
@@ -175,13 +195,10 @@ def _is_better_result(
     incumbent: TrainedModelResult | None,
     primary_metric: str,
 ) -> bool:
-    """Return True if ``challenger`` strictly outranks ``incumbent`` under selection criteria."""
+    """Return True if ``challenger`` strictly outranks ``incumbent`` under deterministic criteria."""
     if incumbent is None:
         return True
-    c_key = _selection_sort_key(challenger, primary_metric)
-    i_key = _selection_sort_key(incumbent, primary_metric)
-    # Compare numeric metrics descending, train_time ascending, and preserve deterministic order on exact tie
-    return c_key[:4] > i_key[:4]
+    return _selection_sort_key(challenger, primary_metric) < _selection_sort_key(incumbent, primary_metric)
 
 
 def tune_model(
@@ -474,12 +491,13 @@ def select_best_model(
 ) -> ModelSelectionResult:
     """Select the single best model strictly by validation ``primary_metric``.
 
-    Tie-breaking order (deterministic):
+    Tie-breaking order (strictly deterministic; wall-clock train_time_sec is reporting-only):
     1. Highest validation ``primary_metric`` (default: ``f1_macro``).
     2. Highest validation ``f1_weighted``.
     3. Highest validation ``accuracy``.
-    4. Lowest ``train_time_sec``.
-    5. Lexicographical ``run_id``.
+    4. Lexicographical ``model_key``.
+    5. Lexicographical canonical hyperparameter serialization.
+    6. Lexicographical ``run_id``.
     """
     if primary_metric not in SUPPORTED_SELECTION_METRICS:
         raise ValueError(
@@ -492,16 +510,10 @@ def select_best_model(
     if not pool:
         pool = list(candidates)
 
-    # Sort deterministically: metrics descending, train_time ascending, run_id ascending
+    # Sort deterministically: metrics descending, then stable model_key / canonical params / run_id ascending
     ranked = sorted(
         pool,
-        key=lambda r: (
-            -float(r.val_metrics[primary_metric]),
-            -float(r.val_metrics["f1_weighted"]),
-            -float(r.val_metrics["accuracy"]),
-            float(r.train_time_sec),
-            r.run_id,
-        ),
+        key=lambda r: _selection_sort_key(r, primary_metric=primary_metric),
     )
 
     winner = ranked[0]
@@ -526,8 +538,9 @@ def select_best_model(
         f"Maximize validation {primary_metric} (primary)",
         "Tie-breaker 1: Maximize validation f1_weighted",
         "Tie-breaker 2: Maximize validation accuracy",
-        "Tie-breaker 3: Minimize training time (train_time_sec)",
-        "Tie-breaker 4: Deterministic run_id ordering",
+        "Tie-breaker 3: Deterministic model_key ordering",
+        "Tie-breaker 4: Canonical hyperparameter ordering",
+        "Tie-breaker 5: Deterministic run_id ordering",
     ]
 
     reason_parts = [

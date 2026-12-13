@@ -72,7 +72,7 @@ The Phase 04 TF-IDF representation is high-dimensional (`100,000` unigrams + big
 - **Controlled Search & Computational Trade-offs:** On `397,918 × 100,000` sparse rows, a full multi-fold cross-validation sweep across all four model families multiplies compute by $K$ folds (`3×–5×`) and duplicates sparse matrices if parallelized (`n_jobs > 1`). Therefore, the default production strategy uses single-threaded (`n_jobs=1`) **validation-based controlled grid search** (`search_strategy: "validation"`), capped at `max_search_candidates_per_model: 12` per family, while also supporting train-only `StratifiedKFold` `GridSearchCV` (`search_strategy: "grid_cv"`) via YAML config. Non-winning candidate estimators are released immediately (`del` + `gc.collect()`) to keep peak RAM bounded.
 - **Primary Selection Metric (`f1_macro`) & Tie-Breaking:**
   - **Why Macro-F1 over Accuracy & Weighted-F1:** Accuracy and Weighted-F1 weight classes by support (`78.07%` Positive), masking severe failures on the `7.50%` Neutral and `14.43%` Negative classes. **Macro-F1** averages per-class F1 equally across `Negative`, `Neutral`, and `Positive`, directly penalizing models that ignore minority sentiment classes.
-  - **Deterministic Tie-Breakers:** (1) Validation `f1_macro` (desc) → (2) `f1_weighted` (desc) → (3) `accuracy` (desc) → (4) `train_time_sec` (asc) → (5) lexicographical `run_id` (asc).
+  - **Deterministic Tie-Breakers:** (1) Validation `f1_macro` (desc) → (2) `f1_weighted` (desc) → (3) `accuracy` (desc) → (4) lexicographical `model_key` (asc) → (5) canonical hyperparameter JSON ordering (asc) → (6) lexicographical `run_id` (asc). Wall-clock `train_time_sec` is recorded for reporting only and never influences model selection.
 
 ---
 
@@ -131,4 +131,14 @@ result = predictor.predict([
 
 ## 5. Verified Full-Dataset Results
 
-*(Populated directly from `reports/metrics/phase05_traditional_ml_summary.json` after full-dataset pipeline execution.)*
+**Status: Pending full-dataset execution.**
+
+The persisted Phase 04 TF-IDF artifacts (`DataSet/processed/phase04/X_train_tfidf.npz`, `X_val_tfidf.npz`, `X_test_tfidf.npz`, `y_train.npy`, `y_val.npy`, `y_test.npy`, `tfidf_vectorizer.joblib`, and `val_cleaned.parquet`, as well as upstream `DataSet/processed/phase03/`) are gitignored and not yet generated in this workspace. Full-dataset validation metrics, convergence logs, training/prediction durations, and peak RSS measurements will be populated directly from `reports/metrics/phase05_traditional_ml_summary.json` once the full pipeline is executed via:
+
+```bash
+python scripts/run_phase03.py
+python scripts/run_phase04.py
+python scripts/run_phase05.py
+```
+
+Synthetic end-to-end integration, determinism, leakage prevention, CLI, persistence, and inference roundtrips are verified in `tests/test_traditional_ml.py`.

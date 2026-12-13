@@ -382,6 +382,116 @@ def save_selected_model_artifacts(
     )
 
 
+def build_phase05_report_payloads(
+    all_results: Sequence[TrainedModelResult],
+    tuning_summaries: Mapping[str, ModelTuningSummary],
+    selection: ModelSelectionResult,
+    error_analysis: Mapping[str, Any],
+    data_validation: Mapping[str, Any],
+    config: Phase05Config,
+    runtime_and_memory: Mapping[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Build canonical summary, tuning, and classification-report payloads for Phase 05."""
+    record_dicts = [r.to_summary_dict() for r in all_results]
+    classification_reports = {
+        r.run_id: {
+            "model_key": r.model_key,
+            "display_name": r.display_name,
+            "stage": r.stage,
+            "params": r.params,
+            "report_dict": r.val_metrics["classification_report_dict"],
+            "report_text": r.val_metrics["classification_report_text"],
+            "confusion_matrix": r.val_metrics["confusion_matrix"],
+        }
+        for r in all_results
+    }
+
+    tuning_payload = {
+        "search_strategy": config.training.search_strategy,
+        "primary_metric": config.training.primary_metric,
+        "random_seed": int(config.random_seed),
+        "test_set_touched": False,
+        "models": {k: v.to_dict() for k, v in tuning_summaries.items()},
+    }
+
+    summary: dict[str, Any] = {
+        "phase": "Phase 05 — Traditional Machine Learning",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "test_set_touched": False,
+        "fitted_on": "train_only",
+        "evaluated_on": "validation_only",
+        "data_validation": dict(data_validation),
+        "selection": selection.to_dict(),
+        "validation_error_analysis": dict(error_analysis),
+        "evaluated_models": record_dicts,
+        "tuning_overview": {
+            k: {
+                "total_candidates": v.total_candidates,
+                "total_search_time_sec": round(v.total_search_time_sec, 4),
+                "default_primary_score": v.default_primary_score,
+                "best_primary_score": v.best_primary_score,
+                "delta_vs_default": v.delta_vs_default,
+                "improved_over_default": v.improved_over_default,
+                "best_params": v.best_result.params,
+            }
+            for k, v in tuning_summaries.items()
+        },
+        "runtime_and_memory": dict(runtime_and_memory) if runtime_and_memory is not None else {},
+        "config": config.to_dict(),
+    }
+    return summary, tuning_payload, classification_reports
+
+
+def save_phase05_metrics_reports(
+    all_results: Sequence[TrainedModelResult],
+    comparison_df: pd.DataFrame,
+    tuning_summaries: Mapping[str, ModelTuningSummary],
+    selection: ModelSelectionResult,
+    error_analysis: Mapping[str, Any],
+    data_validation: Mapping[str, Any],
+    config: Phase05Config,
+    project_root: Path = PROJECT_ROOT,
+    runtime_and_memory: Mapping[str, Any] | None = None,
+) -> tuple[dict[str, Path], dict[str, Any]]:
+    """Persist the four Phase 05 CSV/JSON metrics reports under ``reports/metrics/``.
+
+    Shared by both ``run_phase05_pipeline()`` and the Phase 05 notebook so CLI
+    and notebook execution produce identical persisted metrics artifacts.
+    """
+    summary, tuning_payload, classification_reports = build_phase05_report_payloads(
+        all_results=all_results,
+        tuning_summaries=tuning_summaries,
+        selection=selection,
+        error_analysis=error_analysis,
+        data_validation=data_validation,
+        config=config,
+        runtime_and_memory=runtime_and_memory,
+    )
+
+    metrics_dir = resolve_path(config.reports.metrics_dir, project_root)
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+
+    comp_csv_path = metrics_dir / config.reports.comparison_csv_filename
+    comparison_df.to_csv(comp_csv_path, index=False)
+
+    summary_json_path = metrics_dir / config.reports.summary_json_filename
+    summary_json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+    tuning_json_path = metrics_dir / config.reports.tuning_json_filename
+    tuning_json_path.write_text(json.dumps(tuning_payload, indent=2), encoding="utf-8")
+
+    cls_rep_path = metrics_dir / config.reports.classification_reports_filename
+    cls_rep_path.write_text(json.dumps(classification_reports, indent=2), encoding="utf-8")
+
+    report_paths = {
+        "comparison_csv": comp_csv_path,
+        "summary_json": summary_json_path,
+        "tuning_json": tuning_json_path,
+        "classification_reports_json": cls_rep_path,
+    }
+    return report_paths, summary
+
+
 def load_phase05_artifacts(
     config_path: str | Path = DEFAULT_MODEL_CONFIG_PATH,
     project_root: Path = PROJECT_ROOT,
@@ -580,59 +690,24 @@ def run_phase05_pipeline(
         default=None,
     )
 
-    classification_reports = {
-        r.run_id: {
-            "model_key": r.model_key,
-            "display_name": r.display_name,
-            "stage": r.stage,
-            "params": r.params,
-            "report_dict": r.val_metrics["classification_report_dict"],
-            "report_text": r.val_metrics["classification_report_text"],
-            "confusion_matrix": r.val_metrics["confusion_matrix"],
-        }
-        for r in all_results
+    runtime_and_memory = {
+        "total_pipeline_time_sec": round(total_elapsed, 4),
+        "rss_start_mb": rss_start,
+        "rss_after_load_mb": rss_after_load,
+        "rss_after_tuning_mb": rss_after_tuning,
+        "rss_end_mb": rss_end,
+        "peak_observed_rss_mb": peak_observed_rss,
     }
 
-    tuning_payload = {
-        "search_strategy": cfg.training.search_strategy,
-        "primary_metric": cfg.training.primary_metric,
-        "random_seed": int(cfg.random_seed),
-        "test_set_touched": False,
-        "models": {k: v.to_dict() for k, v in tuning_summaries.items()},
-    }
-
-    summary: dict[str, Any] = {
-        "phase": "Phase 05 — Traditional Machine Learning",
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "test_set_touched": False,
-        "fitted_on": "train_only",
-        "evaluated_on": "validation_only",
-        "data_validation": bundle.validation_summary,
-        "selection": selection.to_dict(),
-        "validation_error_analysis": error_analysis,
-        "evaluated_models": record_dicts,
-        "tuning_overview": {
-            k: {
-                "total_candidates": v.total_candidates,
-                "total_search_time_sec": round(v.total_search_time_sec, 4),
-                "default_primary_score": v.default_primary_score,
-                "best_primary_score": v.best_primary_score,
-                "delta_vs_default": v.delta_vs_default,
-                "improved_over_default": v.improved_over_default,
-                "best_params": v.best_result.params,
-            }
-            for k, v in tuning_summaries.items()
-        },
-        "runtime_and_memory": {
-            "total_pipeline_time_sec": round(total_elapsed, 4),
-            "rss_start_mb": rss_start,
-            "rss_after_load_mb": rss_after_load,
-            "rss_after_tuning_mb": rss_after_tuning,
-            "rss_end_mb": rss_end,
-            "peak_observed_rss_mb": peak_observed_rss,
-        },
-        "config": cfg.to_dict(),
-    }
+    summary, _, _ = build_phase05_report_payloads(
+        all_results=all_results,
+        tuning_summaries=tuning_summaries,
+        selection=selection,
+        error_analysis=error_analysis,
+        data_validation=bundle.validation_summary,
+        config=cfg,
+        runtime_and_memory=runtime_and_memory,
+    )
 
     output_paths: dict[str, Path] = {}
     metadata: dict[str, Any] = {}
@@ -657,24 +732,18 @@ def run_phase05_pipeline(
                 joblib.dump(res.estimator, p, compress=cfg.artifacts.joblib_compress)
                 output_paths[f"model_{res.run_id}"] = p
 
-        metrics_dir = resolve_path(cfg.reports.metrics_dir, project_root)
-        metrics_dir.mkdir(parents=True, exist_ok=True)
-
-        comp_csv_path = metrics_dir / cfg.reports.comparison_csv_filename
-        comparison_df.to_csv(comp_csv_path, index=False)
-        output_paths["comparison_csv"] = comp_csv_path
-
-        summary_json_path = metrics_dir / cfg.reports.summary_json_filename
-        summary_json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-        output_paths["summary_json"] = summary_json_path
-
-        tuning_json_path = metrics_dir / cfg.reports.tuning_json_filename
-        tuning_json_path.write_text(json.dumps(tuning_payload, indent=2), encoding="utf-8")
-        output_paths["tuning_json"] = tuning_json_path
-
-        cls_rep_path = metrics_dir / cfg.reports.classification_reports_filename
-        cls_rep_path.write_text(json.dumps(classification_reports, indent=2), encoding="utf-8")
-        output_paths["classification_reports_json"] = cls_rep_path
+        report_paths, summary = save_phase05_metrics_reports(
+            all_results=all_results,
+            comparison_df=comparison_df,
+            tuning_summaries=tuning_summaries,
+            selection=selection,
+            error_analysis=error_analysis,
+            data_validation=bundle.validation_summary,
+            config=cfg,
+            project_root=project_root,
+            runtime_and_memory=runtime_and_memory,
+        )
+        output_paths.update(report_paths)
 
         figures_dir = resolve_path(cfg.reports.figures_dir, project_root)
         fig_paths = generate_phase05_figures(

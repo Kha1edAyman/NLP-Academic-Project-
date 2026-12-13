@@ -281,8 +281,8 @@ def build_comparison_table(
 
     df = pd.DataFrame(rows)
     df = df.sort_values(
-        by=[primary_metric, "f1_weighted", "accuracy", "train_time_sec", "run_id"],
-        ascending=[False, False, False, True, True],
+        by=[primary_metric, "f1_weighted", "accuracy", "model_key", "params_summary", "run_id"],
+        ascending=[False, False, False, True, True, True],
         kind="mergesort",
     ).reset_index(drop=True)
     df.insert(0, "rank", np.arange(1, len(df) + 1, dtype=int))

@@ -50,6 +50,8 @@ from src.models.traditional_ml import (
     load_selected_model,
     predict_cleaned_texts,
     run_phase05_pipeline,
+    save_phase05_metrics_reports,
+    save_selected_model_artifacts,
 )
 from src.preprocessing.text_processor import Phase04Config, run_phase04_pipeline
 
@@ -399,14 +401,23 @@ class TestPhase05SelectionAndLeakagePrevention(unittest.TestCase):
     def test_selection_uses_validation_f1_macro_not_accuracy(self) -> None:
         # Model A: higher accuracy (0.85) & higher weighted F1 (0.82), lower macro F1 (0.55)
         # Model B: lower accuracy (0.78), higher macro F1 (0.74) -> MUST WIN!
-        def _fake_result(run_id: str, key: str, f1_mac: float, f1_wgt: float, acc: float, tr_time: float, stage: str = "tuned") -> TrainedModelResult:
+        def _fake_result(
+            run_id: str,
+            key: str,
+            f1_mac: float,
+            f1_wgt: float,
+            acc: float,
+            tr_time: float,
+            stage: str = "tuned",
+            params: dict[str, Any] | None = None,
+        ) -> TrainedModelResult:
             return TrainedModelResult(
                 run_id=run_id,
                 model_key=key,
                 display_name=key,
                 stage=stage,
                 estimator=MultinomialNB(),
-                params={},
+                params=dict(params or {}),
                 val_metrics={
                     "accuracy": acc,
                     "precision_macro": f1_mac,
@@ -427,15 +438,42 @@ class TestPhase05SelectionAndLeakagePrevention(unittest.TestCase):
         self.assertEqual(selection.selected_result.run_id, "model_b__tuned")
         self.assertFalse(selection.ties_detected)
 
-        # Test exact tie-breaking (identical macro F1 -> tie broken by f1_weighted, then train_time)
-        tie_1 = _fake_result("tie_slow__tuned", "tie_slow", f1_mac=0.80, f1_wgt=0.81, acc=0.82, tr_time=5.0)
-        tie_2 = _fake_result("tie_fast__tuned", "tie_fast", f1_mac=0.80, f1_wgt=0.81, acc=0.82, tr_time=1.0)
-        sel_tie = select_best_model([tie_1, tie_2], primary_metric="f1_macro")
-        self.assertTrue(sel_tie.ties_detected)
-        self.assertEqual(sel_tie.selected_result.run_id, "tie_fast__tuned")
+        # Test deterministic tie-breaking independent of wall-clock train_time_sec:
+        # identical metrics -> broken by model_key, then canonical params, then run_id.
+        tie_a_slow = _fake_result(
+            "alpha_model__tuned", "alpha_model", f1_mac=0.80, f1_wgt=0.81, acc=0.82, tr_time=9.5, params={"alpha": 0.5}
+        )
+        tie_b_fast = _fake_result(
+            "beta_model__tuned", "beta_model", f1_mac=0.80, f1_wgt=0.81, acc=0.82, tr_time=0.1, params={"alpha": 0.5}
+        )
+        sel_tie_1 = select_best_model([tie_a_slow, tie_b_fast], primary_metric="f1_macro")
+        sel_tie_2 = select_best_model([tie_b_fast, tie_a_slow], primary_metric="f1_macro")
+        self.assertTrue(sel_tie_1.ties_detected)
+        self.assertEqual(sel_tie_1.selected_result.run_id, "alpha_model__tuned")
+        self.assertEqual(sel_tie_2.selected_result.run_id, "alpha_model__tuned")
+
+        # Same model_key & metrics, different train_time_sec -> canonical params decide winner deterministically
+        param_tie_false_slow = _fake_result(
+            "mnb__cand_2", "multinomial_nb", f1_mac=0.80, f1_wgt=0.81, acc=0.82, tr_time=5.0,
+            params={"alpha": 0.5, "fit_prior": False},
+        )
+        param_tie_true_fast = _fake_result(
+            "mnb__cand_1", "multinomial_nb", f1_mac=0.80, f1_wgt=0.81, acc=0.82, tr_time=0.05,
+            params={"alpha": 0.5, "fit_prior": True},
+        )
+        sel_param_1 = select_best_model([param_tie_false_slow, param_tie_true_fast], primary_metric="f1_macro")
+        sel_param_2 = select_best_model([param_tie_true_fast, param_tie_false_slow], primary_metric="f1_macro")
+        self.assertEqual(sel_param_1.selected_result.params, {"alpha": 0.5, "fit_prior": False})
+        self.assertEqual(sel_param_2.selected_result.params, {"alpha": 0.5, "fit_prior": False})
 
         comp_df = build_comparison_table([res_a.to_summary_dict(), res_b.to_summary_dict()], primary_metric="f1_macro")
         self.assertEqual(comp_df.iloc[0]["run_id"], "model_b__tuned")
+
+        comp_tie_df = build_comparison_table(
+            [param_tie_true_fast.to_summary_dict(), param_tie_false_slow.to_summary_dict()],
+            primary_metric="f1_macro",
+        )
+        self.assertEqual(comp_tie_df.iloc[0]["run_id"], "mnb__cand_2")
 
     def test_test_split_never_influences_tuning_or_selection(self) -> None:
         bundle_1 = _make_synthetic_bundle()
@@ -559,6 +597,37 @@ class TestPhase05PersistenceAndInference(unittest.TestCase):
             self.assertEqual(p05_artifacts["metadata"]["selected_run_id"], out.selection.selected_result.run_id)
             self.assertTrue(np.array_equal(p05_artifacts["val_predictions"], out.selection.selected_result.y_val_pred))
             self.assertIsNotNone(p05_artifacts["comparison_df"])
+
+            # Verify shared save_phase05_metrics_reports helper (used by notebook Cell 17 and CLI)
+            nb_root = tmp_path / "notebook_mirror"
+            save_selected_model_artifacts(
+                selection=out.selection,
+                config=cfg,
+                vectorizer=vec,
+                error_analysis=out.error_analysis,
+                project_root=nb_root,
+                vectorizer_path=vec_path,
+            )
+            rep_paths, _ = save_phase05_metrics_reports(
+                all_results=out.all_evaluated_results,
+                comparison_df=out.comparison_df,
+                tuning_summaries=out.tuning_summaries,
+                selection=out.selection,
+                error_analysis=out.error_analysis,
+                data_validation=out.data_validation,
+                config=cfg,
+                project_root=nb_root,
+            )
+            self.assertEqual(
+                set(rep_paths.keys()),
+                {"comparison_csv", "summary_json", "tuning_json", "classification_reports_json"},
+            )
+            for p in rep_paths.values():
+                self.assertTrue(p.exists() and p.stat().st_size > 0)
+            nb_loaded = load_phase05_artifacts(config_path=cfg_yaml_path, project_root=nb_root)
+            self.assertIsNotNone(nb_loaded["comparison_df"])
+            self.assertIsNotNone(nb_loaded["summary"])
+            self.assertIsNotNone(nb_loaded["tuning_results"])
 
     def test_inference_invalid_inputs_and_mismatched_vectorizer(self) -> None:
         bundle = _make_synthetic_bundle()

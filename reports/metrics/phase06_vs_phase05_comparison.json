@@ -1,0 +1,8 @@
+{
+  "status": "BLOCKED_MISSING_PHASE05_ARTIFACTS",
+  "fair_comparison_verified": false,
+  "reason": "Required Phase 05 artifact not found at /Users/khaledayman/NLP-Academic-Project-/reports/models/best_traditional_ml_model.joblib. Run 'python scripts/run_phase05.py' first.",
+  "missing_artifacts_note": "Phase 05 Traditional ML persisted artifacts (reports/models/best_traditional_ml_model.joblib, best_model_metadata.json, best_model_val_predictions.npy, reports/metrics/phase05_*) are not present on disk. Run 'python scripts/run_phase05.py' on Phase 04 artifacts first.",
+  "phase06_selected_model": "text_cnn",
+  "phase06_val_f1_macro": 0.55752
+}

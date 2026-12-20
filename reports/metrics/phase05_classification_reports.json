@@ -1,0 +1,556 @@
+{
+  "dummy_most_frequent__baseline": {
+    "model_key": "dummy_most_frequent",
+    "display_name": "Baseline (Dummy Most Frequent)",
+    "stage": "baseline",
+    "params": {
+      "strategy": "most_frequent",
+      "random_state": 42
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.7806680114462635,
+        "recall": 1.0,
+        "f1-score": 0.8768260073501324,
+        "support": 66566.0
+      },
+      "accuracy": 0.7806680114462635,
+      "macro avg": {
+        "precision": 0.26022267048208786,
+        "recall": 0.3333333333333333,
+        "f1-score": 0.29227533578337744,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.6094425440954635,
+        "recall": 0.7806680114462635,
+        "f1-score": 0.6845100155423947,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.0000    0.0000    0.0000     12306\n     Neutral     0.0000    0.0000    0.0000      6396\n    Positive     0.7807    1.0000    0.8768     66566\n\n    accuracy                         0.7807     85268\n   macro avg     0.2602    0.3333    0.2923     85268\nweighted avg     0.6094    0.7807    0.6845     85268\n",
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        12306
+      ],
+      [
+        0,
+        0,
+        6396
+      ],
+      [
+        0,
+        0,
+        66566
+      ]
+    ]
+  },
+  "multinomial_nb__default": {
+    "model_key": "multinomial_nb",
+    "display_name": "Multinomial Naive Bayes",
+    "stage": "default",
+    "params": {
+      "alpha": 1.0,
+      "fit_prior": true
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.7909090909090909,
+        "recall": 0.5514383227693808,
+        "f1-score": 0.649813272048262,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.4840989399293286,
+        "recall": 0.04283927454659162,
+        "f1-score": 0.07871301350186728,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.8622474448910958,
+        "recall": 0.9860289036445032,
+        "f1-score": 0.9199932720340883,
+        "support": 66566.0
+      },
+      "accuracy": 0.852558990477084,
+      "macro avg": {
+        "precision": 0.7124184919098385,
+        "recall": 0.5267688336534918,
+        "f1-score": 0.5495065191947393,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8235866621609038,
+        "recall": 0.852558990477084,
+        "f1-score": 0.8178956080405894,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.7909    0.5514    0.6498     12306\n     Neutral     0.4841    0.0428    0.0787      6396\n    Positive     0.8622    0.9860    0.9200     66566\n\n    accuracy                         0.8526     85268\n   macro avg     0.7124    0.5268    0.5495     85268\nweighted avg     0.8236    0.8526    0.8179     85268\n",
+    "confusion_matrix": [
+      [
+        6786,
+        158,
+        5362
+      ],
+      [
+        998,
+        274,
+        5124
+      ],
+      [
+        796,
+        134,
+        65636
+      ]
+    ]
+  },
+  "multinomial_nb__tuned": {
+    "model_key": "multinomial_nb",
+    "display_name": "Multinomial Naive Bayes",
+    "stage": "tuned",
+    "params": {
+      "alpha": 1.0,
+      "fit_prior": false
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.6315138897924664,
+        "recall": 0.7888022103039168,
+        "f1-score": 0.7014488564512049,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.303014108593416,
+        "recall": 0.4432457786116323,
+        "f1-score": 0.3599542915185373,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9594159330040799,
+        "recall": 0.8725775921641679,
+        "f1-score": 0.9139386501136837,
+        "support": 66566.0
+      },
+      "accuracy": 0.8282825913590093,
+      "macro avg": {
+        "precision": 0.631314643796654,
+        "recall": 0.7015418603599057,
+        "f1-score": 0.6584472660278086,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8628555749249328,
+        "recall": 0.8282825913590093,
+        "f1-score": 0.8417171442922147,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.6315    0.7888    0.7014     12306\n     Neutral     0.3030    0.4432    0.3600      6396\n    Positive     0.9594    0.8726    0.9139     66566\n\n    accuracy                         0.8283     85268\n   macro avg     0.6313    0.7015    0.6584     85268\nweighted avg     0.8629    0.8283    0.8417     85268\n",
+    "confusion_matrix": [
+      [
+        9707,
+        1713,
+        886
+      ],
+      [
+        1990,
+        2835,
+        1571
+      ],
+      [
+        3674,
+        4808,
+        58084
+      ]
+    ]
+  },
+  "complement_nb__default": {
+    "model_key": "complement_nb",
+    "display_name": "Complement Naive Bayes",
+    "stage": "default",
+    "params": {
+      "alpha": 1.0,
+      "norm": false
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.5677277256279826,
+        "recall": 0.8797334633512108,
+        "f1-score": 0.6901035856573705,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.40332001229634185,
+        "recall": 0.20512820512820512,
+        "f1-score": 0.2719452793035548,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9535157118800242,
+        "recall": 0.9016615088784063,
+        "f1-score": 0.9268639199456421,
+        "support": 66566.0
+      },
+      "accuracy": 0.846249472252193,
+      "macro avg": {
+        "precision": 0.6415211499347828,
+        "recall": 0.6621743924526075,
+        "f1-score": 0.6296375949688559,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8565677518791462,
+        "recall": 0.846249472252193,
+        "f1-score": 0.8435685183964294,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.5677    0.8797    0.6901     12306\n     Neutral     0.4033    0.2051    0.2719      6396\n    Positive     0.9535    0.9017    0.9269     66566\n\n    accuracy                         0.8462     85268\n   macro avg     0.6415    0.6622    0.6296     85268\nweighted avg     0.8566    0.8462    0.8436     85268\n",
+    "confusion_matrix": [
+      [
+        10826,
+        514,
+        966
+      ],
+      [
+        3124,
+        1312,
+        1960
+      ],
+      [
+        5119,
+        1427,
+        60020
+      ]
+    ]
+  },
+  "complement_nb__tuned": {
+    "model_key": "complement_nb",
+    "display_name": "Complement Naive Bayes",
+    "stage": "tuned",
+    "params": {
+      "alpha": 0.5,
+      "norm": true
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.6340717628705148,
+        "recall": 0.825694783032667,
+        "f1-score": 0.7173061310931489,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.3391128449646005,
+        "recall": 0.36694809255784866,
+        "f1-score": 0.3524817901929864,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9566124322069254,
+        "recall": 0.895622389808611,
+        "f1-score": 0.9251132766432872,
+        "support": 66566.0
+      },
+      "accuracy": 0.8458741849228315,
+      "macro avg": {
+        "precision": 0.6432656800140135,
+        "recall": 0.6960884217997089,
+        "f1-score": 0.6649670659764741,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8637439136905326,
+        "recall": 0.8458741849228315,
+        "f1-score": 0.8521688459016711,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.6341    0.8257    0.7173     12306\n     Neutral     0.3391    0.3669    0.3525      6396\n    Positive     0.9566    0.8956    0.9251     66566\n\n    accuracy                         0.8459     85268\n   macro avg     0.6433    0.6961    0.6650     85268\nweighted avg     0.8637    0.8459    0.8522     85268\n",
+    "confusion_matrix": [
+      [
+        10161,
+        1225,
+        920
+      ],
+      [
+        2265,
+        2347,
+        1784
+      ],
+      [
+        3599,
+        3349,
+        59618
+      ]
+    ]
+  },
+  "logistic_regression__default": {
+    "model_key": "logistic_regression",
+    "display_name": "Logistic Regression",
+    "stage": "default",
+    "params": {
+      "C": 1.0,
+      "solver": "saga",
+      "max_iter": 200,
+      "tol": 0.001,
+      "class_weight": null,
+      "random_state": 42
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.7874139283535256,
+        "recall": 0.7341134405980823,
+        "f1-score": 0.7598301021910089,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.5430125807548453,
+        "recall": 0.24968730456535335,
+        "f1-score": 0.34207989718324944,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9171676969543003,
+        "recall": 0.9762491361956555,
+        "f1-score": 0.945786639499345,
+        "support": 66566.0
+      },
+      "accuracy": 0.8868039592813247,
+      "macro avg": {
+        "precision": 0.7491980686875571,
+        "recall": 0.6533499604530304,
+        "f1-score": 0.682565546291201,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.870375864149346,
+        "recall": 0.8868039592813247,
+        "f1-score": 0.8736647476762679,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.7874    0.7341    0.7598     12306\n     Neutral     0.5430    0.2497    0.3421      6396\n    Positive     0.9172    0.9762    0.9458     66566\n\n    accuracy                         0.8868     85268\n   macro avg     0.7492    0.6533    0.6826     85268\nweighted avg     0.8704    0.8868    0.8737     85268\n",
+    "confusion_matrix": [
+      [
+        9034,
+        692,
+        2580
+      ],
+      [
+        1510,
+        1597,
+        3289
+      ],
+      [
+        929,
+        652,
+        64985
+      ]
+    ]
+  },
+  "logistic_regression__tuned": {
+    "model_key": "logistic_regression",
+    "display_name": "Logistic Regression",
+    "stage": "tuned",
+    "params": {
+      "C": 2.0,
+      "solver": "saga",
+      "max_iter": 200,
+      "tol": 0.001,
+      "class_weight": null,
+      "random_state": 42
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.783570571085577,
+        "recall": 0.7425646026328621,
+        "f1-score": 0.7625166889185581,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.5208457415128053,
+        "recall": 0.27345215759849906,
+        "f1-score": 0.35862210375230674,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9217201913221729,
+        "recall": 0.972703782711895,
+        "f1-score": 0.9465259403277443,
+        "support": 66566.0
+      },
+      "accuracy": 0.8870385138621757,
+      "macro avg": {
+        "precision": 0.7420455013068518,
+        "recall": 0.662906847647752,
+        "f1-score": 0.6892215776662031,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8717124251307262,
+        "recall": 0.8870385138621757,
+        "f1-score": 0.8758704683267832,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.7836    0.7426    0.7625     12306\n     Neutral     0.5208    0.2735    0.3586      6396\n    Positive     0.9217    0.9727    0.9465     66566\n\n    accuracy                         0.8870     85268\n   macro avg     0.7420    0.6629    0.6892     85268\nweighted avg     0.8717    0.8870    0.8759     85268\n",
+    "confusion_matrix": [
+      [
+        9138,
+        796,
+        2372
+      ],
+      [
+        1520,
+        1749,
+        3127
+      ],
+      [
+        1004,
+        813,
+        64749
+      ]
+    ]
+  },
+  "linear_svc__default": {
+    "model_key": "linear_svc",
+    "display_name": "Linear SVM (LinearSVC)",
+    "stage": "default",
+    "params": {
+      "C": 1.0,
+      "class_weight": null,
+      "max_iter": 2000,
+      "dual": "auto",
+      "random_state": 42
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.7567634648796228,
+        "recall": 0.7432959531935641,
+        "f1-score": 0.7499692534743574,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.47957371225577267,
+        "recall": 0.25328330206378985,
+        "f1-score": 0.3314917127071823,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9231265131871123,
+        "recall": 0.9680167052248896,
+        "f1-score": 0.9450388284727468,
+        "support": 66566.0
+      },
+      "accuracy": 0.881972134915795,
+      "macro avg": {
+        "precision": 0.7198212301075025,
+        "recall": 0.6548653201607478,
+        "f1-score": 0.6754999315514288,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8658456178074996,
+        "recall": 0.881972134915795,
+        "f1-score": 0.870863598112392,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.7568    0.7433    0.7500     12306\n     Neutral     0.4796    0.2533    0.3315      6396\n    Positive     0.9231    0.9680    0.9450     66566\n\n    accuracy                         0.8820     85268\n   macro avg     0.7198    0.6549    0.6755     85268\nweighted avg     0.8658    0.8820    0.8709     85268\n",
+    "confusion_matrix": [
+      [
+        9147,
+        875,
+        2284
+      ],
+      [
+        1694,
+        1620,
+        3082
+      ],
+      [
+        1246,
+        883,
+        64437
+      ]
+    ]
+  },
+  "linear_svc__tuned": {
+    "model_key": "linear_svc",
+    "display_name": "Linear SVM (LinearSVC)",
+    "stage": "tuned",
+    "params": {
+      "C": 0.1,
+      "class_weight": "balanced",
+      "max_iter": 2000,
+      "dual": "auto",
+      "random_state": 42
+    },
+    "report_dict": {
+      "Negative": {
+        "precision": 0.7508055009823182,
+        "recall": 0.7763692507719812,
+        "f1-score": 0.7633734169629659,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.4403409090909091,
+        "recall": 0.41197623514696685,
+        "f1-score": 0.425686591276252,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9465586922880452,
+        "recall": 0.9464591533215155,
+        "f1-score": 0.9465089201877934,
+        "support": 66566.0
+      },
+      "accuracy": 0.8818196744382418,
+      "macro avg": {
+        "precision": 0.7125683674537576,
+        "recall": 0.7116015464134878,
+        "f1-score": 0.7118563094756705,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8803356342412145,
+        "recall": 0.8818196744382418,
+        "f1-score": 0.8810113698945657,
+        "support": 85268.0
+      }
+    },
+    "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.7508    0.7764    0.7634     12306\n     Neutral     0.4403    0.4120    0.4257      6396\n    Positive     0.9466    0.9465    0.9465     66566\n\n    accuracy                         0.8818     85268\n   macro avg     0.7126    0.7116    0.7119     85268\nweighted avg     0.8803    0.8818    0.8810     85268\n",
+    "confusion_matrix": [
+      [
+        9554,
+        1334,
+        1418
+      ],
+      [
+        1622,
+        2635,
+        2139
+      ],
+      [
+        1549,
+        2015,
+        63002
+      ]
+    ]
+  }
+}

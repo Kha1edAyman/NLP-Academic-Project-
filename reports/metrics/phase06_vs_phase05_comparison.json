@@ -1,8 +1,33 @@
 {
-  "status": "BLOCKED_MISSING_PHASE05_ARTIFACTS",
-  "fair_comparison_verified": false,
-  "reason": "Required Phase 05 artifact not found at /Users/khaledayman/NLP-Academic-Project-/reports/models/best_traditional_ml_model.joblib. Run 'python scripts/run_phase05.py' first.",
-  "missing_artifacts_note": "Phase 05 Traditional ML persisted artifacts (reports/models/best_traditional_ml_model.joblib, best_model_metadata.json, best_model_val_predictions.npy, reports/metrics/phase05_*) are not present on disk. Run 'python scripts/run_phase05.py' on Phase 04 artifacts first.",
-  "phase06_selected_model": "text_cnn",
-  "phase06_val_f1_macro": 0.55752
+  "status": "VERIFIED",
+  "fair_comparison_verified": true,
+  "alignment_issues": [],
+  "prediction_agreement": {
+    "val_agreement_count": 71212,
+    "val_disagreement_count": 14056,
+    "val_agreement_rate": 0.835155
+  },
+  "phase05": {
+    "selected_run_id": "linear_svc__tuned",
+    "model_key": "linear_svc",
+    "display_name": "Linear SVM (LinearSVC)",
+    "val_samples": 85268,
+    "val_f1_macro": 0.711856,
+    "val_f1_weighted": 0.881011,
+    "val_accuracy": 0.88182,
+    "train_time_sec": 23.673438
+  },
+  "phase06": {
+    "model_key": "text_cnn",
+    "display_name": "Multi-Scale TextCNN (1D-CNN)",
+    "val_samples": 85268,
+    "val_f1_macro": 0.648459,
+    "val_f1_weighted": 0.823732,
+    "val_accuracy": 0.795961,
+    "train_time_sec": 312.1947
+  },
+  "delta_phase06_minus_phase05": {
+    "val_f1_macro": -0.063397,
+    "val_accuracy": -0.085859
+  }
 }

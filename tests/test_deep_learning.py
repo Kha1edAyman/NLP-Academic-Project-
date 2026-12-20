@@ -359,6 +359,74 @@ class TestPhase06PersistenceInferenceAndIntegration(unittest.TestCase):
             self.assertEqual(out.phase05_comparison["status"], "BLOCKED_MISSING_PHASE05_ARTIFACTS")
             self.assertFalse(out.phase05_comparison["fair_comparison_verified"])
 
+    def test_compare_with_phase05_all_branches(self) -> None:
+        """Verify VERIFIED, PARTIAL_SPLIT_MISMATCH, INVALID_PHASE05_ARTIFACTS, and missing model file branches."""
+        import joblib
+        import yaml
+        from sklearn.dummy import DummyClassifier
+
+        tr, va, te = _make_synthetic_dfs(12, 6)
+        bundle = prepare_dl_data_bundle_from_dataframes(tr, va, te, max_vocab_size=500, min_freq=1, max_seq_len=16)
+        cfg = _make_fast_dl_config(epochs=1)
+        dl_out = run_phase06_pipeline(phase06_config=cfg, data_bundle=bundle, save_outputs=False)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            cfg_dir = tmp_root / "configs"
+            models_dir = tmp_root / "reports" / "models"
+            metrics_dir = tmp_root / "reports" / "metrics"
+            cfg_dir.mkdir(parents=True)
+            models_dir.mkdir(parents=True)
+            metrics_dir.mkdir(parents=True)
+
+            model_cfg_path = cfg_dir / "model_config.yaml"
+            model_cfg_path.write_text(
+                (PROJECT_ROOT / "configs" / "model_config.yaml").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+
+            dummy = DummyClassifier(strategy="most_frequent").fit(np.zeros((len(tr), 2)), bundle.y_train)
+            joblib.dump(dummy, models_dir / "best_traditional_ml_model.joblib")
+            (models_dir / "best_model_config.json").write_text("{}", encoding="utf-8")
+            np.save(models_dir / "best_model_val_predictions.npy", bundle.y_val.copy())
+            valid_meta = {
+                "selected_run_id": "linear_svc__tuned",
+                "model_key": "linear_svc",
+                "display_name": "LinearSVC",
+                "class_labels": [0, 1, 2],
+                "validation_metrics": {"f1_macro": 0.72, "f1_weighted": 0.80, "accuracy": 0.81},
+                "training_info": {"train_time_sec": 1.25},
+            }
+            (models_dir / "best_model_metadata.json").write_text(json.dumps(valid_meta), encoding="utf-8")
+
+            # 1. VERIFIED compatible full-split comparison
+            comp_ok = compare_with_phase05(dl_out.selected_model, bundle, cfg, project_root=tmp_root)
+            self.assertEqual(comp_ok["status"], "VERIFIED")
+            self.assertTrue(comp_ok["fair_comparison_verified"])
+            self.assertIsNotNone(comp_ok["prediction_agreement"])
+
+            # 2. PARTIAL_SPLIT_MISMATCH when validation sample counts differ
+            np.save(models_dir / "best_model_val_predictions.npy", bundle.y_val[:-2])
+            comp_mismatch = compare_with_phase05(dl_out.selected_model, bundle, cfg, project_root=tmp_root)
+            self.assertEqual(comp_mismatch["status"], "PARTIAL_SPLIT_MISMATCH")
+            self.assertFalse(comp_mismatch["fair_comparison_verified"])
+
+            # 3. INVALID_PHASE05_ARTIFACTS when metadata JSON is corrupted or missing validation_metrics
+            np.save(models_dir / "best_model_val_predictions.npy", bundle.y_val.copy())
+            (models_dir / "best_model_metadata.json").write_text("{corrupted_json", encoding="utf-8")
+            comp_corrupt = compare_with_phase05(dl_out.selected_model, bundle, cfg, project_root=tmp_root)
+            self.assertEqual(comp_corrupt["status"], "INVALID_PHASE05_ARTIFACTS")
+            self.assertFalse(comp_corrupt["fair_comparison_verified"])
+
+            (models_dir / "best_model_metadata.json").write_text(json.dumps({"class_labels": [0, 1, 2]}), encoding="utf-8")
+            comp_bad_meta = compare_with_phase05(dl_out.selected_model, bundle, cfg, project_root=tmp_root)
+            self.assertEqual(comp_bad_meta["status"], "INVALID_PHASE05_ARTIFACTS")
+
+            # 4. BLOCKED_MISSING_PHASE05_ARTIFACTS when model .joblib is missing
+            (models_dir / "best_traditional_ml_model.joblib").unlink()
+            comp_missing = compare_with_phase05(dl_out.selected_model, bundle, cfg, project_root=tmp_root)
+            self.assertEqual(comp_missing["status"], "BLOCKED_MISSING_PHASE05_ARTIFACTS")
+
     def test_cli_help_smoke_test_and_predict_text(self) -> None:
         script = str(PROJECT_ROOT / "scripts" / "run_phase06.py")
         p_help = subprocess.run([sys.executable, script, "--help"], capture_output=True, text=True, check=False)

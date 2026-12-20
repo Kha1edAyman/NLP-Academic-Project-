@@ -182,7 +182,7 @@
         ],
         "format": "csr",
         "dtype": "float32",
-        "nnz": 45482571,
+        "nnz": 45482614,
         "density": 0.00114301,
         "sparsity_pct": 99.885699
       },
@@ -193,9 +193,9 @@
         ],
         "format": "csr",
         "dtype": "float32",
-        "nnz": 9603151,
-        "density": 0.00112623,
-        "sparsity_pct": 99.887377
+        "nnz": 9603069,
+        "density": 0.00112622,
+        "sparsity_pct": 99.887378
       },
       "test": {
         "shape": [
@@ -204,7 +204,7 @@
         ],
         "format": "csr",
         "dtype": "float32",
-        "nnz": 9620539,
+        "nnz": 9620537,
         "density": 0.00112827,
         "sparsity_pct": 99.887173
       }

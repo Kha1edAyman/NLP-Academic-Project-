@@ -1,0 +1,113 @@
+# Phase 07 & Phase 08 — Transformer Baseline & Advanced Fine-Tuning Configuration
+# Consumes authoritative Phase 03/04 splits and uses identical 3-class mapping:
+#   0 = Negative, 1 = Neutral, 2 = Positive
+
+transformer_common:
+  random_seed: 42
+  device: "auto" # "auto" (cuda -> mps -> cpu) | "cpu" | "mps" | "cuda"
+  pretrained_model_name: "distilbert-base-uncased"
+  data_config_path: "configs/data_config.yaml"
+  text_column: "Text"
+  fallback_text_column: "cleaned_text"
+  id_column: "Id"
+  group_column: "text_group_id"
+  label_column: "label"
+  expected_classes: [0, 1, 2]
+  class_names:
+    0: "Negative"
+    1: "Neutral"
+    2: "Positive"
+  strip_html: true
+  normalize_whitespace: true
+
+phase07:
+  experiment_id: "p07_distilbert_baseline"
+  display_name: "DistilBERT Baseline (Full Fine-Tuning, Linear LR)"
+  max_seq_len: 128
+  batch_size: 32
+  eval_batch_size: 64
+  epochs: 2
+  learning_rate: 0.00003
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  lr_scheduler: "linear"
+  grad_accumulation_steps: 1
+  grad_clip_norm: 1.0
+  use_class_weights: false
+  use_amp: false
+  early_stopping_patience: 2
+  early_stopping_min_delta: 0.0005
+  primary_metric: "f1_macro"
+  evaluate_on_test: true
+  # Controlled sample caps when full 398K Transformer training exceeds local hardware budget (null = full split)
+  max_train_samples: 20000
+  max_val_samples: 5000
+  max_test_samples: 5000
+  artifacts_dir: "reports/models/phase07"
+  metrics_dir: "reports/metrics"
+  figures_dir: "reports/figures"
+  summary_json_filename: "phase07_transformer_baseline_summary.json"
+  learning_curves_chart_filename: "07_transformer_baseline_learning_curves.png"
+  confusion_matrix_chart_filename: "07_transformer_baseline_confusion_matrix.png"
+
+phase08:
+  primary_metric: "f1_macro"
+  max_seq_len: 128
+  batch_size: 32
+  eval_batch_size: 64
+  grad_clip_norm: 1.0
+  use_amp: false
+  early_stopping_patience: 2
+  early_stopping_min_delta: 0.0005
+  evaluate_winner_on_test: true
+  # Uses identical deterministic split caps as Phase 07 so Phase 07 vs Phase 08 comparison is 100% apple-to-apple
+  max_train_samples: 20000
+  max_val_samples: 5000
+  max_test_samples: 5000
+  artifacts_dir: "reports/models/phase08"
+  metrics_dir: "reports/metrics"
+  figures_dir: "reports/figures"
+  experiments_csv_filename: "phase08_finetuning_experiments.csv"
+  summary_json_filename: "phase08_transformer_finetuning_summary.json"
+  strategy_comparison_chart_filename: "08_finetuning_strategy_comparison.png"
+  confusion_matrix_chart_filename: "08_best_finetuned_confusion_matrix.png"
+
+  experiments:
+    - experiment_id: "p08_exp1_frozen_encoder"
+      display_name: "DistilBERT Frozen Encoder + Class-Weighted Head"
+      strategy: "frozen_encoder"
+      unfreeze_last_k_layers: 0
+      epochs: 3
+      learning_rate: 0.001
+      head_lr_multiplier: 1.0
+      weight_decay: 0.01
+      warmup_ratio: 0.05
+      lr_scheduler: "cosine"
+      grad_accumulation_steps: 1
+      use_class_weights: true
+
+    - experiment_id: "p08_exp2_partial_top2_weighted"
+      display_name: "DistilBERT Partial Fine-Tuning (Top-2 Layers + Discriminative LR + Class Weights)"
+      strategy: "partial_last_k"
+      unfreeze_last_k_layers: 2
+      epochs: 3
+      learning_rate: 0.00003
+      head_lr_multiplier: 5.0
+      weight_decay: 0.01
+      warmup_ratio: 0.10
+      lr_scheduler: "cosine"
+      grad_accumulation_steps: 1
+      use_class_weights: true
+
+    - experiment_id: "p08_exp3_full_cosine_weighted"
+      display_name: "DistilBERT Full Fine-Tuning (Cosine Schedule + Warmup + Grad Accum + Class Weights)"
+      strategy: "full_finetune"
+      unfreeze_last_k_layers: 0
+      epochs: 2
+      learning_rate: 0.000025
+      head_lr_multiplier: 2.0
+      weight_decay: 0.01
+      warmup_ratio: 0.10
+      lr_scheduler: "cosine"
+      grad_accumulation_steps: 2
+      use_class_weights: true

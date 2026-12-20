@@ -1,4 +1,3 @@
 rank,model_key,model_name,num_parameters,best_epoch,epochs_ran,early_stopped,accuracy,precision_macro,recall_macro,f1_macro,f1_weighted,val_loss,f1_negative,f1_neutral,f1_positive,train_time_sec,val_predict_time_sec,device
-1,text_cnn,Multi-Scale TextCNN (1D-CNN),1038819,5,5,False,0.735147,0.541216,0.596388,0.55752,0.756427,0.860075,0.48547,0.330935,0.856154,54.4815,1.5095,cpu
-2,bigru,Bidirectional GRU,1027811,5,5,False,0.741255,0.538573,0.57633,0.550156,0.757598,0.931511,0.477558,0.311558,0.861352,86.2075,0.2471,cpu
-3,embedding_avg_mlp,Embedding + Masked Mean/Max Pooling MLP,989795,4,5,False,0.631316,0.4548,0.506437,0.456209,0.666028,0.99593,0.408602,0.191617,0.768408,2.5978,0.0266,cpu
+1,text_cnn,Multi-Scale TextCNN (1D-CNN),2954499,3,3,False,0.795961,0.630764,0.717728,0.648459,0.823732,0.644886,0.685833,0.366374,0.893171,312.1947,6.5264,mps
+2,embedding_avg_mlp,Embedding + Masked Mean/Max Pooling MLP,2905475,3,3,False,0.731845,0.597554,0.700686,0.604536,0.777206,0.685254,0.659607,0.31018,0.843821,180.6616,4.5605,mps

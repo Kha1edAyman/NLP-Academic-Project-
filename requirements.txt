@@ -5,5 +5,10 @@ pyyaml
 matplotlib
 seaborn
 scikit-learn
+scipy
+joblib
 pyarrow
+psutil
 torch
+transformers
+safetensors

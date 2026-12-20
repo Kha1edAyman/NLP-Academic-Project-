@@ -627,8 +627,8 @@ def compare_with_phase05(
 ) -> dict[str, Any]:
     """Compare selected Phase 06 DL model against real persisted Phase 05 artifacts if available.
 
-    Never fabricates Phase 05 metrics. Explicitly reports missing artifacts or split
-    mismatches (e.g., subsampled DL experiment vs full-dataset Phase 05).
+    Never fabricates Phase 05 metrics. Explicitly reports missing artifacts, corrupted/invalid
+    metadata or metric files, or split mismatches (e.g., subsampled DL experiment vs full Phase 05).
     """
     model_cfg_path = resolve_path(config.model_config_path, project_root)
     try:
@@ -646,12 +646,53 @@ def compare_with_phase05(
             "phase06_selected_model": selected_dl.model_key,
             "phase06_val_f1_macro": float(selected_dl.val_metrics["f1_macro"]),
         }
+    except Exception as exc:
+        return {
+            "status": "INVALID_PHASE05_ARTIFACTS",
+            "fair_comparison_verified": False,
+            "reason": f"{type(exc).__name__}: {exc}",
+            "phase06_selected_model": selected_dl.model_key,
+            "phase06_val_f1_macro": float(selected_dl.val_metrics["f1_macro"]),
+        }
 
-    meta = p05["metadata"]
-    p05_val_metrics = meta.get("validation_metrics", {})
-    p05_val_n = int(len(p05["val_predictions"]))
+    meta = p05.get("metadata")
+    val_preds_raw = p05.get("val_predictions")
+    if not isinstance(meta, Mapping) or val_preds_raw is None:
+        return {
+            "status": "INVALID_PHASE05_ARTIFACTS",
+            "fair_comparison_verified": False,
+            "reason": "Phase 05 metadata is not a valid mapping or val_predictions array is missing.",
+            "phase06_selected_model": selected_dl.model_key,
+            "phase06_val_f1_macro": float(selected_dl.val_metrics["f1_macro"]),
+        }
+
+    p05_val_metrics = meta.get("validation_metrics")
+    if not isinstance(p05_val_metrics, Mapping) or "f1_macro" not in p05_val_metrics or "accuracy" not in p05_val_metrics:
+        return {
+            "status": "INVALID_PHASE05_ARTIFACTS",
+            "fair_comparison_verified": False,
+            "reason": "Phase 05 metadata is missing required 'validation_metrics' keys ('f1_macro', 'accuracy').",
+            "phase06_selected_model": selected_dl.model_key,
+            "phase06_val_f1_macro": float(selected_dl.val_metrics["f1_macro"]),
+        }
+
+    try:
+        p05_val_preds = np.asarray(val_preds_raw, dtype=np.int64)
+        p05_val_n = int(len(p05_val_preds))
+        p05_f1 = float(p05_val_metrics["f1_macro"])
+        p05_f1_w = float(p05_val_metrics.get("f1_weighted", 0.0))
+        p05_acc = float(p05_val_metrics["accuracy"])
+        p05_classes = [int(c) for c in meta.get("class_labels", [])]
+    except (TypeError, ValueError) as exc:
+        return {
+            "status": "INVALID_PHASE05_ARTIFACTS",
+            "fair_comparison_verified": False,
+            "reason": f"Invalid numeric values in Phase 05 metadata or predictions: {exc}",
+            "phase06_selected_model": selected_dl.model_key,
+            "phase06_val_f1_macro": float(selected_dl.val_metrics["f1_macro"]),
+        }
+
     p06_val_n = int(len(bundle.y_val))
-    p05_classes = list(meta.get("class_labels", []))
     p06_classes = list(config.expected_classes)
 
     alignment_issues: list[str] = []
@@ -666,22 +707,30 @@ def compare_with_phase05(
         alignment_issues.append("Phase 06 ran on a subsampled dataset; cannot be treated as a full-split comparison.")
 
     fair = len(alignment_issues) == 0
-    p05_f1 = float(p05_val_metrics.get("f1_macro", 0.0))
     p06_f1 = float(selected_dl.val_metrics["f1_macro"])
-    p05_acc = float(p05_val_metrics.get("accuracy", 0.0))
     p06_acc = float(selected_dl.val_metrics["accuracy"])
+
+    agreement_stats: dict[str, Any] | None = None
+    if p05_val_n == len(selected_dl.y_val_pred) and p05_val_n > 0:
+        agree_mask = p05_val_preds == np.asarray(selected_dl.y_val_pred, dtype=np.int64)
+        agreement_stats = {
+            "val_agreement_count": int(agree_mask.sum()),
+            "val_disagreement_count": int((~agree_mask).sum()),
+            "val_agreement_rate": round(float(agree_mask.mean()), 6),
+        }
 
     return {
         "status": "VERIFIED" if fair else "PARTIAL_SPLIT_MISMATCH",
         "fair_comparison_verified": fair,
         "alignment_issues": alignment_issues,
+        "prediction_agreement": agreement_stats,
         "phase05": {
             "selected_run_id": meta.get("selected_run_id"),
             "model_key": meta.get("model_key"),
             "display_name": meta.get("display_name"),
             "val_samples": p05_val_n,
             "val_f1_macro": round(p05_f1, 6),
-            "val_f1_weighted": round(float(p05_val_metrics.get("f1_weighted", 0.0)), 6),
+            "val_f1_weighted": round(p05_f1_w, 6),
             "val_accuracy": round(p05_acc, 6),
             "train_time_sec": meta.get("training_info", {}).get("train_time_sec"),
         },
@@ -828,6 +877,9 @@ def save_dl_artifacts(
     error_analysis: Mapping[str, Any],
     test_metrics: Mapping[str, Any] | None = None,
     y_test_pred: np.ndarray | None = None,
+    test_probabilities: np.ndarray | None = None,
+    val_ids: np.ndarray | None = None,
+    test_ids: np.ndarray | None = None,
     cleaning_config: TextCleaningConfig | None = None,
     project_root: Path = PROJECT_ROOT,
 ) -> tuple[dict[str, Path], dict[str, Any]]:
@@ -840,6 +892,7 @@ def save_dl_artifacts(
     cfg_path = models_dir / config.best_model_config_filename
     meta_path = models_dir / config.best_model_metadata_filename
     val_pred_path = models_dir / config.best_val_predictions_filename
+    val_prob_path = models_dir / "best_dl_val_probabilities.npy"
 
     checkpoint = {
         "model_key": selected.model_key,
@@ -855,6 +908,7 @@ def save_dl_artifacts(
     torch.save(checkpoint, model_path)
     vocabulary.save(vocab_path, cleaning_config=cleaning_config or TextCleaningConfig())
     np.save(val_pred_path, np.asarray(selected.y_val_pred, dtype=np.int64))
+    np.save(val_prob_path, np.asarray(selected.val_probabilities, dtype=np.float32))
 
     saved_paths: dict[str, Path] = {
         "best_model": model_path,
@@ -862,6 +916,7 @@ def save_dl_artifacts(
         "best_model_config": cfg_path,
         "best_model_metadata": meta_path,
         "best_val_predictions": val_pred_path,
+        "best_val_probabilities": val_prob_path,
     }
 
     test_pred_sha: str | None = None
@@ -870,6 +925,18 @@ def save_dl_artifacts(
         np.save(test_pred_path, np.asarray(y_test_pred, dtype=np.int64))
         saved_paths["best_test_predictions"] = test_pred_path
         test_pred_sha = compute_file_sha256(test_pred_path)
+    if test_probabilities is not None:
+        test_prob_path = models_dir / "best_dl_test_probabilities.npy"
+        np.save(test_prob_path, np.asarray(test_probabilities, dtype=np.float32))
+        saved_paths["best_test_probabilities"] = test_prob_path
+    if val_ids is not None:
+        val_ids_path = models_dir / "val_ids.npy"
+        np.save(val_ids_path, np.asarray(val_ids))
+        saved_paths["val_ids"] = val_ids_path
+    if test_ids is not None:
+        test_ids_path = models_dir / "test_ids.npy"
+        np.save(test_ids_path, np.asarray(test_ids))
+        saved_paths["test_ids"] = test_ids_path
 
     cfg_payload = {
         "model_key": selected.model_key,
@@ -1149,6 +1216,7 @@ def run_phase06_pipeline(
     # Final test evaluation ONCE on the single selected model (never used for tuning/selection)
     test_metrics: dict[str, Any] | None = None
     y_test_pred: np.ndarray | None = None
+    test_probabilities: np.ndarray | None = None
     if cfg.evaluate_selected_on_test:
         best_model = build_dl_model(
             model_key=selected.model_key,
@@ -1163,7 +1231,7 @@ def run_phase06_pipeline(
             test_crit: nn.Module = nn.CrossEntropyLoss(weight=cw)
         else:
             test_crit = nn.CrossEntropyLoss()
-        _, test_metrics, y_test_pred, _, _ = evaluate_dl_loader(
+        _, test_metrics, y_test_pred, test_probabilities, _ = evaluate_dl_loader(
             model=best_model,
             loader=test_loader,
             criterion=test_crit,
@@ -1228,6 +1296,9 @@ def run_phase06_pipeline(
             error_analysis=error_analysis,
             test_metrics=test_metrics,
             y_test_pred=y_test_pred,
+            test_probabilities=test_probabilities,
+            val_ids=bundle.val_ids,
+            test_ids=bundle.test_ids,
             cleaning_config=cleaning_cfg,
             project_root=project_root,
         )

@@ -129,16 +129,20 @@ result = predictor.predict([
 
 ---
 
-## 5. Verified Full-Dataset Results
+## 5. Verified Full-Dataset Results (`397,918` Train / `85,268` Validation × `100,000` CSR `float32` Features)
 
-**Status: Pending full-dataset execution.**
+Executed via `python scripts/run_phase05.py` (`test_set_touched = False`, peak RSS `835.7 MB`, total pipeline runtime `778.01s`):
 
-The persisted Phase 04 TF-IDF artifacts (`DataSet/processed/phase04/X_train_tfidf.npz`, `X_val_tfidf.npz`, `X_test_tfidf.npz`, `y_train.npy`, `y_val.npy`, `y_test.npy`, `tfidf_vectorizer.joblib`, and `val_cleaned.parquet`, as well as upstream `DataSet/processed/phase03/`) are gitignored and not yet generated in this workspace. Full-dataset validation metrics, convergence logs, training/prediction durations, and peak RSS measurements will be populated directly from `reports/metrics/phase05_traditional_ml_summary.json` once the full pipeline is executed via:
+| Rank | Run ID | Model | Stage | Val Macro-F1 | Val Weighted-F1 | Val Accuracy | Neg F1 | Neu F1 | Pos F1 | Train Time (s) |
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `linear_svc__tuned` | Linear SVM (`C=0.1, class_weight='balanced'`) | tuned | **0.7119** | **0.8810** | 0.8818 | **0.7634** | **0.4257** | 0.9465 | 23.67 |
+| 2 | `logistic_regression__tuned` | Logistic Regression (`C=2.0, solver='saga'`) | tuned | 0.6892 | 0.8759 | **0.8870** | 0.7625 | 0.3586 | **0.9465** | 8.68 |
+| 3 | `logistic_regression__default` | Logistic Regression (`C=1.0, solver='saga'`) | default | 0.6826 | 0.8737 | 0.8868 | 0.7598 | 0.3421 | 0.9458 | 8.25 |
+| 4 | `linear_svc__default` | Linear SVM (`C=1.0`) | default | 0.6755 | 0.8709 | 0.8820 | 0.7500 | 0.3315 | 0.9450 | 39.64 |
+| 5 | `complement_nb__tuned` | Complement Naive Bayes (`alpha=0.5, norm=True`) | tuned | 0.6650 | 0.8522 | 0.8459 | 0.7173 | 0.3525 | 0.9251 | 0.12 |
+| 6 | `multinomial_nb__tuned` | Multinomial Naive Bayes (`alpha=1.0, fit_prior=False`) | tuned | 0.6584 | 0.8417 | 0.8283 | 0.7014 | 0.3600 | 0.9139 | 0.12 |
+| 7 | `complement_nb__default` | Complement Naive Bayes (`alpha=1.0, norm=False`) | default | 0.6296 | 0.8436 | 0.8462 | 0.6901 | 0.2719 | 0.9269 | 0.12 |
+| 8 | `multinomial_nb__default` | Multinomial Naive Bayes (`alpha=1.0, fit_prior=True`) | default | 0.5495 | 0.8179 | 0.8526 | 0.6498 | 0.0787 | 0.9200 | 0.23 |
+| 9 | `dummy_most_frequent__baseline` | DummyClassifier (`most_frequent`) | baseline | 0.2923 | 0.6845 | 0.7807 | 0.0000 | 0.0000 | 0.8768 | 0.04 |
 
-```bash
-python scripts/run_phase03.py
-python scripts/run_phase04.py
-python scripts/run_phase05.py
-```
-
-Synthetic end-to-end integration, determinism, leakage prevention, CLI, persistence, and inference roundtrips are verified in `tests/test_traditional_ml.py`.
+**Selected Winner:** `linear_svc__tuned` (`Val Macro-F1 = 0.7119`, `+0.4196` over `DummyClassifier` baseline).

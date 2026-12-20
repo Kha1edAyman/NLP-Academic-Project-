@@ -1,7 +1,7 @@
 # Phase 06 Completion Report — Deep Learning
 
-**Project:** Amazon Reviews Sentiment Analysis (`NLP-Academic-Project-`)  
-**Branch:** `feature/deep-learning` (based on `origin/develop` commit `c73eefd`, which includes merged Phase 05 PR #7)  
+**Project:** Amazon Reviews Sentiment Analysis (`NLP-Academic-Project-`)
+**Branch:** `feature/deep-learning` (based on `origin/develop` commit `c73eefd`, which includes merged Phase 05 PR #7)
 **Framework:** PyTorch (`2.13.0`, CPU execution in sandbox; `auto` supports `cuda -> mps -> cpu`)
 
 ---

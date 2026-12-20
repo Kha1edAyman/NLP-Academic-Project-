@@ -1,0 +1,25 @@
+# Phase 09 & Phase 10 — Error Analysis, Final Evaluation, Model Selection & Unified Inference
+
+phase09:
+  high_confidence_threshold: 0.80
+  max_representative_errors_per_pair: 2
+  metrics_dir: "reports/metrics"
+  figures_dir: "reports/figures"
+  summary_json_filename: "phase09_error_analysis_summary.json"
+  representative_errors_csv_filename: "phase09_representative_errors.csv"
+
+phase10:
+  primary_metric: "f1_macro"
+  prefer_full_dataset_scope: true
+  data_config_path: "configs/data_config.yaml"
+  model_config_path: "configs/model_config.yaml"
+  dl_config_path: "configs/deep_learning_config.yaml"
+  transformer_config_path: "configs/transformer_config.yaml"
+  final_model_dir: "reports/models/final_selected"
+  manifest_filename: "final_model_manifest.json"
+  metrics_dir: "reports/metrics"
+  figures_dir: "reports/figures"
+  comparison_csv_filename: "phase10_final_model_comparison.csv"
+  summary_json_filename: "phase10_final_evaluation_summary.json"
+  comparison_chart_filename: "10_final_cross_family_comparison.png"
+  test_confusion_chart_filename: "10_final_selected_test_confusion_matrix.png"

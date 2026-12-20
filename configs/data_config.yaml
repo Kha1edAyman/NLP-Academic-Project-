@@ -1,5 +1,182 @@
 huggingface:
   repo_id: "nadammdouh/amazon-reviews-dataset"
   repo_type: "dataset"
-  revision: "main"
+  revision: "21a29ac81a1accede2625f4fd773a51e5df9d2d1"
   filename: "Amazon Customer Reviews.csv"
+  sha256: "414428bdb3418c3d7d0acbf8aa9bccd808616938fa3e36e1fda218cc2d47af8a"
+  file_size_bytes: 301472546
+  blob_id: "4ee429b0d4b1679769a83e089a2e34ba2678a451"
+  created_at: "2026-12-11T19:07:25+00:00"
+  last_modified: "2026-12-11T19:11:01+00:00"
+
+schema:
+  required_columns:
+    - "Id"
+    - "ProductId"
+    - "UserId"
+    - "ProfileName"
+    - "HelpfulnessNumerator"
+    - "HelpfulnessDenominator"
+    - "Score"
+    - "Time"
+    - "Summary"
+    - "Text"
+  text_columns:
+    - "ProductId"
+    - "UserId"
+    - "ProfileName"
+    - "Summary"
+    - "Text"
+  identifier_columns:
+    - "ProductId"
+    - "UserId"
+  non_negative_columns:
+    - "Id"
+    - "HelpfulnessNumerator"
+    - "HelpfulnessDenominator"
+    - "Score"
+    - "Time"
+
+validation:
+  id_column: "Id"
+  score_column: "Score"
+  score_min: 1
+  score_max: 5
+  text_column: "Text"
+  summary_column: "Summary"
+  time_column: "Time"
+  helpfulness_numerator_column: "HelpfulnessNumerator"
+  helpfulness_denominator_column: "HelpfulnessDenominator"
+  strict_helpfulness: false
+
+eda:
+  random_seed: 42
+  short_review_word_thresholds: [1, 3, 5, 10]
+  sample_size_for_heavy_plots: 50000
+  figures_dir: "reports/figures"
+  metrics_dir: "reports/metrics"
+
+label_engineering:
+  source_column: "Score"
+  target_column: "sentiment"
+  encoded_target_column: "label"
+  text_column: "Text"
+  id_column: "Id"
+  preserve_source_column: true
+  allow_overwrite: false
+  invalid_score_policy: "raise"   # "raise" | "exclude"
+  allow_string_scores: false      # explicit policy: reject stringified numeric ratings unless enabled
+  empty_text_policy: "raise"      # "raise" | "exclude" | "keep"
+  sentiment_mapping:
+    1: "Negative"
+    2: "Negative"
+    3: "Neutral"
+    4: "Positive"
+    5: "Positive"
+  label_encoding:
+    Negative: 0
+    Neutral: 1
+    Positive: 2
+  output_path: "DataSet/processed/labeled_reviews.parquet"
+  metrics_path: "reports/metrics/phase03_label_summary.json"
+
+splitting:
+  strategy: "stratified_group_proportional"  # "stratified_group_proportional" | "stratified_group_kfold"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42
+  n_splits_kfold: 20
+  kfold_allocation: [14, 3, 3]
+  require_all_classes_in_splits: true  # require every present source class to appear in train/val/test
+  text_column: "Text"
+  group_column: "text_group_id"
+  target_column: "sentiment"
+  encoded_target_column: "label"
+  score_column: "Score"
+  id_column: "Id"
+  normalization:
+    unicode_form: "NFKC"
+    lowercase: true
+    strip_whitespace: true
+    collapse_whitespace: true
+    preserve_punctuation: true
+  output_dir: "DataSet/processed"
+  train_filename: "train.parquet"
+  val_filename: "val.parquet"
+  test_filename: "test.parquet"
+  metadata_filename: "phase03_metadata.json"
+  metrics_path: "reports/metrics/phase03_split_summary.json"
+
+preprocessing:
+  id_column: "Id"
+  target_column: "sentiment"
+  encoded_target_column: "label"
+  score_column: "Score"
+  group_column: "text_group_id"
+  compute_token_stats: true
+  train_cleaned_filename: "train_cleaned.parquet"
+  val_cleaned_filename: "val_cleaned.parquet"
+  test_cleaned_filename: "test_cleaned.parquet"
+  cleaning:
+    source_column: "Text"
+    output_column: "cleaned_text"
+    allow_overwrite: false
+    unicode_form: "NFKC"
+    decode_html_entities: true
+    remove_html_tags: true
+    url_policy: "remove"           # "remove" | "placeholder" | "keep"
+    url_placeholder: "urltoken"
+    email_policy: "remove"         # "remove" | "placeholder" | "keep"
+    email_placeholder: "emailtoken"
+    remove_control_chars: true
+    lowercase: true
+    expand_contractions: true
+    normalize_elongated: true
+    max_char_repeat: 2
+    remove_numbers: false
+    punctuation_policy: "space"    # "space" | "remove" | "keep"
+    collapse_whitespace: true
+    strip_whitespace: true
+    missing_text_policy: "empty"   # "empty" | "raise"
+    non_string_policy: "coerce"    # "coerce" | "empty" | "raise"
+    empty_after_cleaning_policy: "keep"  # "keep" | "placeholder" | "raise"
+    empty_placeholder: "emptytoken"
+  tokenizer:
+    strategy: "regex"              # "regex" | "whitespace"
+    token_pattern: "(?u)[^\\W_]+(?:'[^\\W_]+)?"
+    lowercase: true
+    min_token_length: 1
+    max_token_length: null
+    keep_numbers: true
+    remove_stopwords: false
+    preserve_negations: true
+    custom_stopwords: []
+    missing_text_policy: "empty"
+    non_string_policy: "coerce"
+
+feature_engineering:
+  output_dir: "DataSet/processed/phase04"
+  train_tfidf_filename: "X_train_tfidf.npz"
+  val_tfidf_filename: "X_val_tfidf.npz"
+  test_tfidf_filename: "X_test_tfidf.npz"
+  y_train_filename: "y_train.npy"
+  y_val_filename: "y_val.npy"
+  y_test_filename: "y_test.npy"
+  vectorizer_filename: "tfidf_vectorizer.joblib"
+  metadata_filename: "phase04_metadata.json"
+  metrics_path: "reports/metrics/phase04_preprocessing_summary.json"
+  tfidf:
+    ngram_range: [1, 2]
+    min_df: 5
+    max_df: 0.95
+    max_features: 100000
+    sublinear_tf: true
+    norm: "l2"
+    use_idf: true
+    smooth_idf: true
+    lowercase: true
+    stop_words: null               # null | "english_negation_safe" | "english" | [custom...]
+    token_pattern: "(?u)\\b\\w+\\b"
+    use_custom_tokenizer: false
+    dtype: "float32"

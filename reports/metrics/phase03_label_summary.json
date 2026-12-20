@@ -1,0 +1,150 @@
+{
+  "config": {
+    "source_column": "Score",
+    "target_column": "sentiment",
+    "encoded_target_column": "label",
+    "text_column": "Text",
+    "id_column": "Id",
+    "preserve_source_column": true,
+    "allow_overwrite": false,
+    "invalid_score_policy": "raise",
+    "allow_string_scores": false,
+    "empty_text_policy": "raise",
+    "sentiment_mapping": {
+      "1": "Negative",
+      "2": "Negative",
+      "3": "Neutral",
+      "4": "Positive",
+      "5": "Positive"
+    },
+    "label_encoding": {
+      "Negative": 0,
+      "Neutral": 1,
+      "Positive": 2
+    },
+    "output_path": "DataSet/processed/labeled_reviews.parquet",
+    "metrics_path": "reports/metrics/phase03_label_summary.json"
+  },
+  "score_inspection": {
+    "column": "Score",
+    "dtype": "int64",
+    "allow_string_scores": false,
+    "total_rows": 568454,
+    "valid_score_rows": 568454,
+    "missing_count": 0,
+    "string_value_count": 0,
+    "non_numeric_or_boolean_count": 0,
+    "boolean_value_count": 0,
+    "non_integer_count": 0,
+    "out_of_mapping_count": 0,
+    "total_invalid_or_missing_count": 0,
+    "unique_valid_scores": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "valid_value_counts": {
+      "1": 52268,
+      "2": 29769,
+      "3": 42640,
+      "4": 80655,
+      "5": 363122
+    },
+    "valid_value_percentages": {
+      "1": 9.1948,
+      "2": 5.2368,
+      "3": 7.501,
+      "4": 14.1885,
+      "5": 63.8789
+    },
+    "unexpected_value_samples": []
+  },
+  "text_inspection": {
+    "missing_text_count": 0,
+    "non_string_text_count": 0,
+    "blank_text_count": 0,
+    "total_unusable_text_count": 0
+  },
+  "duplicate_observations": {
+    "exact_duplicate_rows": 0,
+    "duplicate_excluding_id_rows": 281,
+    "duplicate_raw_text_rows": 174875,
+    "note": "Duplicates are intentionally preserved during Phase 03 labeling and handled via group-aware splitting to prevent train/val/test leakage."
+  },
+  "label_validation": {
+    "status": "PASSED",
+    "is_valid": true,
+    "has_warnings": false,
+    "error_count": 0,
+    "warning_count": 0,
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "input_rows": 568454,
+      "total_labeled_rows": 568454,
+      "excluded_rows": 0,
+      "class_counts": {
+        "Negative": 82037,
+        "Neutral": 42640,
+        "Positive": 443777
+      },
+      "class_percentages": {
+        "Negative": 14.4316,
+        "Neutral": 7.501,
+        "Positive": 78.0674
+      },
+      "percentage_sum": 100.0,
+      "encoded_label_counts": {
+        "0": 82037,
+        "1": 42640,
+        "2": 443777
+      },
+      "source_score_counts": {
+        "1": 52268,
+        "2": 29769,
+        "3": 42640,
+        "4": 80655,
+        "5": 363122
+      },
+      "imbalance_ratio_max_to_min": 10.4075,
+      "missing_score_count": 0,
+      "invalid_score_count": 0,
+      "string_score_count": 0,
+      "exclusions": []
+    }
+  },
+  "score_to_sentiment_crosstab": {
+    "1": {
+      "Negative": 52268,
+      "Neutral": 0,
+      "Positive": 0
+    },
+    "2": {
+      "Negative": 29769,
+      "Neutral": 0,
+      "Positive": 0
+    },
+    "3": {
+      "Negative": 0,
+      "Neutral": 42640,
+      "Positive": 0
+    },
+    "4": {
+      "Negative": 0,
+      "Neutral": 0,
+      "Positive": 80655
+    },
+    "5": {
+      "Negative": 0,
+      "Neutral": 0,
+      "Positive": 363122
+    }
+  },
+  "retained_shape": [
+    568454,
+    12
+  ],
+  "excluded_row_count": 0
+}

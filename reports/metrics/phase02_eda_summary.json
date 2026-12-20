@@ -1,0 +1,505 @@
+{
+  "n_rows": 568454,
+  "rating_distribution": {
+    "counts": {
+      "1": 52268,
+      "2": 29769,
+      "3": 42640,
+      "4": 80655,
+      "5": 363122
+    },
+    "percentages": {
+      "1": 9.19,
+      "2": 5.24,
+      "3": 7.5,
+      "4": 14.19,
+      "5": 63.88
+    },
+    "mean": 4.1832,
+    "median": 5.0,
+    "std": 1.3104,
+    "skewness": -1.461,
+    "most_frequent_score": 5,
+    "least_frequent_score": 2,
+    "max_to_min_ratio": 12.2
+  },
+  "exploratory_class_scenarios": {
+    "binary_excluding_3": {
+      "negative_1_2": 82037,
+      "positive_4_5": 443777,
+      "excluded_3": 42640,
+      "retained_total": 525814,
+      "negative_pct_of_retained": 15.6,
+      "positive_pct_of_retained": 84.4,
+      "pos_to_neg_ratio": 5.41
+    },
+    "three_class": {
+      "negative_1_2": 82037,
+      "neutral_3": 42640,
+      "positive_4_5": 443777,
+      "negative_pct": 14.43,
+      "neutral_pct": 7.5,
+      "positive_pct": 78.07
+    },
+    "unique_text_three_class": {
+      "unique_text_total": 393579,
+      "negative_pct": 14.5,
+      "neutral_pct": 7.56,
+      "positive_pct": 77.94
+    }
+  },
+  "review_length": [
+    {
+      "Metric": "Text Character Count",
+      "Mean": 436.22,
+      "Std": 445.34,
+      "Min": 12,
+      "P1": 85,
+      "P5": 110,
+      "P25": 179,
+      "Median (P50)": 302,
+      "P75": 527,
+      "P90": 877,
+      "P95": 1202,
+      "P99": 2166,
+      "P99.9": 4622,
+      "Max": 21409,
+      "IQR Upper Fence": 1049.0,
+      "Outliers (> IQR Fence)": 38864,
+      "Outliers %": 6.84
+    },
+    {
+      "Metric": "Text Word Count",
+      "Mean": 80.26,
+      "Std": 79.46,
+      "Min": 3,
+      "P1": 16,
+      "P5": 21,
+      "P25": 33,
+      "Median (P50)": 56,
+      "P75": 98,
+      "P90": 161,
+      "P95": 218,
+      "P99": 388,
+      "P99.9": 822,
+      "Max": 3432,
+      "IQR Upper Fence": 195.5,
+      "Outliers (> IQR Fence)": 37184,
+      "Outliers %": 6.54
+    }
+  ],
+  "sequence_budget_exceedance": [
+    {
+      "Word Threshold": "> 64 words",
+      "Review Count": 245994,
+      "Share of Dataset (%)": 43.27
+    },
+    {
+      "Word Threshold": "> 128 words",
+      "Review Count": 89702,
+      "Share of Dataset (%)": 15.78
+    },
+    {
+      "Word Threshold": "> 256 words",
+      "Review Count": 18788,
+      "Share of Dataset (%)": 3.31
+    },
+    {
+      "Word Threshold": "> 384 words",
+      "Review Count": 5857,
+      "Share of Dataset (%)": 1.03
+    },
+    {
+      "Word Threshold": "> 512 words",
+      "Review Count": 2261,
+      "Share of Dataset (%)": 0.4
+    },
+    {
+      "Word Threshold": "> 1000 words",
+      "Review Count": 185,
+      "Share of Dataset (%)": 0.03
+    }
+  ],
+  "short_reviews": [
+    {
+      "Category": "Missing Text (NaN/None)",
+      "Count": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Category": "Empty String ('')",
+      "Count": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Category": "Whitespace-Only String",
+      "Count": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Category": "Zero Alphanumeric Words",
+      "Count": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Category": "Very Short (<= 1 words)",
+      "Count": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Category": "Very Short (<= 3 words)",
+      "Count": 2,
+      "Percentage (%)": 0.0004
+    },
+    {
+      "Category": "Very Short (<= 5 words)",
+      "Count": 4,
+      "Percentage (%)": 0.0007
+    },
+    {
+      "Category": "Very Short (<= 10 words)",
+      "Count": 149,
+      "Percentage (%)": 0.0262
+    },
+    {
+      "Category": "Short (<= 20 characters)",
+      "Count": 2,
+      "Percentage (%)": 0.0004
+    }
+  ],
+  "text_quality_patterns": [
+    {
+      "Text Pattern": "Repeated Spaces (2+ consecutive spaces)",
+      "Matching Reviews": 276677,
+      "Percentage (%)": 48.6718
+    },
+    {
+      "Text Pattern": "Double Spaces After Punctuation ([.!?]  +)",
+      "Matching Reviews": 263393,
+      "Percentage (%)": 46.335
+    },
+    {
+      "Text Pattern": "Numeric Digits",
+      "Matching Reviews": 198704,
+      "Percentage (%)": 34.9552
+    },
+    {
+      "Text Pattern": "HTML Tags (e.g., <br />, <a>)",
+      "Matching Reviews": 147324,
+      "Percentage (%)": 25.9166
+    },
+    {
+      "Text Pattern": "Repeated Punctuation (!!, ??, ...)",
+      "Matching Reviews": 98650,
+      "Percentage (%)": 17.3541
+    },
+    {
+      "Text Pattern": "ALL-CAPS Words (4+ letters)",
+      "Matching Reviews": 73285,
+      "Percentage (%)": 12.892
+    },
+    {
+      "Text Pattern": "Special Symbols (@, #, $, %, *, ~, ^)",
+      "Matching Reviews": 48305,
+      "Percentage (%)": 8.4976
+    },
+    {
+      "Text Pattern": "URLs (http/https/www)",
+      "Matching Reviews": 11785,
+      "Percentage (%)": 2.0732
+    },
+    {
+      "Text Pattern": "Elongated Words (3+ repeated letters; URL/HTML-excluded)",
+      "Matching Reviews": 9731,
+      "Percentage (%)": 1.7118
+    },
+    {
+      "Text Pattern": "HTML Entities (e.g., &amp;, &quot;)",
+      "Matching Reviews": 1857,
+      "Percentage (%)": 0.3267
+    },
+    {
+      "Text Pattern": "Non-ASCII / Unicode Characters",
+      "Matching Reviews": 1083,
+      "Percentage (%)": 0.1905
+    },
+    {
+      "Text Pattern": "Control / Replacement Chars (Malformed)",
+      "Matching Reviews": 4,
+      "Percentage (%)": 0.0007
+    },
+    {
+      "Text Pattern": "Excessive Spaces (3+ consecutive spaces)",
+      "Matching Reviews": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Text Pattern": "Tabs or Newlines (\\t, \\r, \\n)",
+      "Matching Reviews": 0,
+      "Percentage (%)": 0.0
+    },
+    {
+      "Text Pattern": "Leading or Trailing Whitespace",
+      "Matching Reviews": 0,
+      "Percentage (%)": 0.0
+    }
+  ],
+  "elongated_words_methodology_comparison": {
+    "raw_uncleaned_match_count": 21091,
+    "raw_uncleaned_match_pct": 3.7102,
+    "analytical_view_url_html_excluded_count": 9731,
+    "analytical_view_url_html_excluded_pct": 1.7118,
+    "false_positives_removed": 11360
+  },
+  "summary_vs_text": {
+    "comparison_table": [
+      {
+        "Field": "Summary",
+        "Missing Count": 27,
+        "Missing %": 0.0047,
+        "Empty/WS Count": 0,
+        "Mean Chars": 23.45,
+        "Median Chars": 20.0,
+        "Mean Words": 4.11,
+        "Median Words": 4.0,
+        "P95 Words": 9.0,
+        "Max Words": 42
+      },
+      {
+        "Field": "Text",
+        "Missing Count": 0,
+        "Missing %": 0.0,
+        "Empty/WS Count": 0,
+        "Mean Chars": 436.22,
+        "Median Chars": 302.0,
+        "Mean Words": 80.26,
+        "Median Words": 56.0,
+        "P95 Words": 218.0,
+        "Max Words": 3432
+      }
+    ],
+    "exact_case_insensitive_match_count": 30,
+    "sample_size": 50000,
+    "sample_seed": 42,
+    "summary_substring_of_text_pct": 6.7,
+    "mean_novel_words_in_summary_pct": 50.34,
+    "summaries_with_novel_words_pct": 83.03,
+    "mean_word_jaccard": 0.0444
+  },
+  "length_and_helpfulness_by_score": [
+    {
+      "Score": 1,
+      "Reviews": 52268,
+      "Mean Words": 87.32,
+      "Median Words": 62.0,
+      "Mean Chars": 478.1,
+      "Mean Helpfulness Ratio (Den>=1)": 0.539,
+      "Mean Helpfulness Ratio (Den>=5)": 0.532
+    },
+    {
+      "Score": 2,
+      "Reviews": 29769,
+      "Mean Words": 90.04,
+      "Median Words": 67.0,
+      "Mean Chars": 490.7,
+      "Mean Helpfulness Ratio (Den>=1)": 0.566,
+      "Mean Helpfulness Ratio (Den>=5)": 0.569
+    },
+    {
+      "Score": 3,
+      "Reviews": 42640,
+      "Mean Words": 95.65,
+      "Median Words": 70.0,
+      "Mean Chars": 520.3,
+      "Mean Helpfulness Ratio (Den>=1)": 0.626,
+      "Mean Helpfulness Ratio (Den>=5)": 0.655
+    },
+    {
+      "Score": 4,
+      "Reviews": 80655,
+      "Mean Words": 91.39,
+      "Median Words": 65.0,
+      "Mean Chars": 496.6,
+      "Mean Helpfulness Ratio (Den>=1)": 0.791,
+      "Mean Helpfulness Ratio (Den>=5)": 0.844
+    },
+    {
+      "Score": 5,
+      "Reviews": 363122,
+      "Mean Words": 74.17,
+      "Median Words": 52.0,
+      "Mean Chars": 402.4,
+      "Mean Helpfulness Ratio (Den>=1)": 0.872,
+      "Mean Helpfulness Ratio (Den>=5)": 0.897
+    }
+  ],
+  "spearman_correlations": {
+    "Score": {
+      "Score": 1.0,
+      "WordCount": -0.0724,
+      "SummaryWords": -0.0679,
+      "HelpNum": 0.074,
+      "HelpDen": -0.158,
+      "HelpRatio": 0.392,
+      "Time": -0.1244
+    },
+    "WordCount": {
+      "Score": -0.0724,
+      "WordCount": 1.0,
+      "SummaryWords": 0.3022,
+      "HelpNum": 0.1772,
+      "HelpDen": 0.1465,
+      "HelpRatio": 0.0377,
+      "Time": 0.1007
+    },
+    "SummaryWords": {
+      "Score": -0.0679,
+      "WordCount": 0.3022,
+      "SummaryWords": 1.0,
+      "HelpNum": 0.0581,
+      "HelpDen": 0.0584,
+      "HelpRatio": -0.0113,
+      "Time": 0.0141
+    },
+    "HelpNum": {
+      "Score": 0.074,
+      "WordCount": 0.1772,
+      "SummaryWords": 0.0581,
+      "HelpNum": 1.0,
+      "HelpDen": 0.8096,
+      "HelpRatio": 0.2828,
+      "Time": -0.2908
+    },
+    "HelpDen": {
+      "Score": -0.158,
+      "WordCount": 0.1465,
+      "SummaryWords": 0.0584,
+      "HelpNum": 0.8096,
+      "HelpDen": 1.0,
+      "HelpRatio": -0.2295,
+      "Time": -0.2921
+    },
+    "HelpRatio": {
+      "Score": 0.392,
+      "WordCount": 0.0377,
+      "SummaryWords": -0.0113,
+      "HelpNum": 0.2828,
+      "HelpDen": -0.2295,
+      "HelpRatio": 1.0,
+      "Time": -0.0064
+    },
+    "Time": {
+      "Score": -0.1244,
+      "WordCount": 0.1007,
+      "SummaryWords": 0.0141,
+      "HelpNum": -0.2908,
+      "HelpDen": -0.2921,
+      "HelpRatio": -0.0064,
+      "Time": 1.0
+    }
+  },
+  "temporal_year_range": [
+    1999,
+    2012
+  ],
+  "temporal_yearly_stats": [
+    {
+      "Year": 1999,
+      "Review Count": 6,
+      "Mean Score": 5.0,
+      "Positive Share (4-5) %": 100.0,
+      "Negative Share (1-2) %": 0.0
+    },
+    {
+      "Year": 2000,
+      "Review Count": 32,
+      "Mean Score": 4.531,
+      "Positive Share (4-5) %": 90.62,
+      "Negative Share (1-2) %": 9.38
+    },
+    {
+      "Year": 2001,
+      "Review Count": 13,
+      "Mean Score": 3.538,
+      "Positive Share (4-5) %": 61.54,
+      "Negative Share (1-2) %": 30.77
+    },
+    {
+      "Year": 2002,
+      "Review Count": 73,
+      "Mean Score": 4.712,
+      "Positive Share (4-5) %": 95.89,
+      "Negative Share (1-2) %": 4.11
+    },
+    {
+      "Year": 2003,
+      "Review Count": 132,
+      "Mean Score": 4.326,
+      "Positive Share (4-5) %": 84.85,
+      "Negative Share (1-2) %": 9.09
+    },
+    {
+      "Year": 2004,
+      "Review Count": 561,
+      "Mean Score": 4.392,
+      "Positive Share (4-5) %": 86.45,
+      "Negative Share (1-2) %": 10.34
+    },
+    {
+      "Year": 2005,
+      "Review Count": 1335,
+      "Mean Score": 4.446,
+      "Positive Share (4-5) %": 85.39,
+      "Negative Share (1-2) %": 10.64
+    },
+    {
+      "Year": 2006,
+      "Review Count": 6671,
+      "Mean Score": 4.313,
+      "Positive Share (4-5) %": 81.85,
+      "Negative Share (1-2) %": 11.74
+    },
+    {
+      "Year": 2007,
+      "Review Count": 22300,
+      "Mean Score": 4.391,
+      "Positive Share (4-5) %": 84.35,
+      "Negative Share (1-2) %": 9.7
+    },
+    {
+      "Year": 2008,
+      "Review Count": 34163,
+      "Mean Score": 4.345,
+      "Positive Share (4-5) %": 83.28,
+      "Negative Share (1-2) %": 10.37
+    },
+    {
+      "Year": 2009,
+      "Review Count": 55326,
+      "Mean Score": 4.3,
+      "Positive Share (4-5) %": 81.46,
+      "Negative Share (1-2) %": 11.74
+    },
+    {
+      "Year": 2010,
+      "Review Count": 85884,
+      "Mean Score": 4.199,
+      "Positive Share (4-5) %": 78.38,
+      "Negative Share (1-2) %": 14.34
+    },
+    {
+      "Year": 2011,
+      "Review Count": 163299,
+      "Mean Score": 4.144,
+      "Positive Share (4-5) %": 76.75,
+      "Negative Share (1-2) %": 15.27
+    },
+    {
+      "Year": 2012,
+      "Review Count": 198659,
+      "Mean Score": 4.118,
+      "Positive Share (4-5) %": 76.25,
+      "Negative Share (1-2) %": 15.89
+    }
+  ]
+}

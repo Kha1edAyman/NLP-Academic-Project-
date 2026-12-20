@@ -8,3 +8,13 @@ DataSet/processed/*
 
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Persisted model binaries & large prediction arrays (keep lightweight reports/metrics & reports/figures tracked)
+reports/models/
+*.pt
+*.pth
+*.safetensors
+*.joblib

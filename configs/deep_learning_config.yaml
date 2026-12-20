@@ -1,0 +1,101 @@
+# Phase 06 — Deep Learning Configuration (PyTorch)
+# Consumes Phase 04 cleaned splits (DataSet/processed/phase04/) and compares
+# against persisted Phase 05 Traditional ML artifacts (reports/models/, reports/metrics/).
+
+phase06:
+  random_seed: 42
+  framework: "pytorch"
+  device: "auto" # "auto" (cuda -> mps -> cpu) | "cpu" | "cuda" | "mps"
+
+  data:
+    data_config_path: "configs/data_config.yaml"
+    model_config_path: "configs/model_config.yaml"
+    text_column: "cleaned_text"
+    raw_text_column: "Text"
+    id_column: "Id"
+    group_column: "text_group_id"
+    label_column: "label"
+    expected_classes: [0, 1, 2]
+    class_names:
+      0: "Negative"
+      1: "Neutral"
+      2: "Positive"
+    # Optional sample caps for smoke tests or CPU-constrained experiments (null = full split)
+    max_train_samples: null
+    max_val_samples: null
+    max_test_samples: null
+
+  vocabulary:
+    max_vocab_size: 30000
+    min_freq: 2
+    max_seq_len: 160
+    pad_token: "<PAD>"
+    unk_token: "<UNK>"
+    lowercase: true
+    token_pattern: "(?u)[^\\W_]+(?:'[^\\W_]+)?"
+
+  training:
+    primary_metric: "f1_macro"
+    batch_size: 512
+    eval_batch_size: 512
+    epochs: 3
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    grad_clip_norm: 1.0
+    use_class_weights: true
+    early_stopping_patience: 2
+    early_stopping_min_delta: 0.0005
+    num_workers: 0
+    evaluate_selected_on_test: true
+
+  models:
+    embedding_avg_mlp:
+      display_name: "Embedding + Masked Mean/Max Pooling MLP"
+      enabled: true
+      params:
+        embedding_dim: 96
+        hidden_dim: 128
+        dropout: 0.3
+
+    text_cnn:
+      display_name: "Multi-Scale TextCNN (1D-CNN)"
+      enabled: true
+      params:
+        embedding_dim: 96
+        num_filters: 64
+        kernel_sizes: [3, 4, 5]
+        dropout: 0.3
+
+    bigru:
+      display_name: "Bidirectional GRU"
+      # Disabled for full 568K MPS run (pack_padded_sequence exceeded 32 min on Apple Silicon MPS);
+      # validated in unit tests and the 12,000-review controlled experiment (Val Macro-F1 = 0.5502).
+      enabled: false
+      params:
+        embedding_dim: 96
+        hidden_dim: 64
+        num_layers: 1
+        rnn_type: "gru"
+        bidirectional: true
+        dropout: 0.3
+
+  artifacts:
+    models_dir: "reports/models/phase06"
+    best_model_filename: "best_dl_model.pt"
+    vocabulary_filename: "dl_vocabulary.json"
+    best_model_metadata_filename: "best_dl_metadata.json"
+    best_model_config_filename: "best_dl_config.json"
+    best_val_predictions_filename: "best_dl_val_predictions.npy"
+    best_test_predictions_filename: "best_dl_test_predictions.npy"
+
+  reports:
+    metrics_dir: "reports/metrics"
+    figures_dir: "reports/figures"
+    comparison_csv_filename: "phase06_model_comparison.csv"
+    summary_json_filename: "phase06_deep_learning_summary.json"
+    phase05_comparison_json_filename: "phase06_vs_phase05_comparison.json"
+    loss_curves_chart_filename: "06_training_validation_loss.png"
+    metric_curves_chart_filename: "06_training_validation_metrics.png"
+    model_comparison_chart_filename: "06_model_performance_comparison.png"
+    confusion_matrix_chart_filename: "06_best_model_confusion_matrix.png"
+    training_time_chart_filename: "06_training_time_comparison.png"

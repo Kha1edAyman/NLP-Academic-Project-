@@ -1,0 +1,318 @@
+{
+  "dataset_source": {
+    "repo_id": "nadammdouh/amazon-reviews-dataset",
+    "repo_type": "dataset",
+    "revision": "21a29ac81a1accede2625f4fd773a51e5df9d2d1",
+    "filename": "Amazon Customer Reviews.csv",
+    "sha256": "414428bdb3418c3d7d0acbf8aa9bccd808616938fa3e36e1fda218cc2d47af8a",
+    "file_size_bytes": 301472546,
+    "blob_id": "4ee429b0d4b1679769a83e089a2e34ba2678a451",
+    "created_at": "2026-12-11T19:07:25+00:00",
+    "last_modified": "2026-12-11T19:11:01+00:00"
+  },
+  "verified_sha256": "414428bdb3418c3d7d0acbf8aa9bccd808616938fa3e36e1fda218cc2d47af8a",
+  "validation_result": {
+    "status": "PASSED_WITH_WARNINGS",
+    "is_valid": true,
+    "has_warnings": true,
+    "error_count": 0,
+    "warning_count": 7,
+    "errors": [],
+    "warnings": [
+      "Column 'ProfileName' has 26 missing value(s) (0.0046%).",
+      "Column 'Summary' has 27 missing value(s) (0.0047%).",
+      "Detected 281 row(s) duplicated across all columns except 'Id' (0.0494%).",
+      "Detected 174,875 duplicate 'Text' value(s) (30.7633% of rows); investigate before splitting to avoid train/test data leakage.",
+      "Detected 95 unique 'Text' value(s) associated with multiple distinct 'Score' values.",
+      "Detected 1,205 same-product duplicate row(s) on ['UserId', 'ProductId', 'Time', 'Text'] (0.2120%).",
+      "Data-quality anomaly in helpfulness relationship: 2 row(s) (0.0004%) have HelpfulnessNumerator > HelpfulnessDenominator."
+    ],
+    "stats": {
+      "structure": {
+        "n_rows": 568454,
+        "n_columns": 10,
+        "columns": [
+          "Id",
+          "ProductId",
+          "UserId",
+          "ProfileName",
+          "HelpfulnessNumerator",
+          "HelpfulnessDenominator",
+          "Score",
+          "Time",
+          "Summary",
+          "Text"
+        ],
+        "dtypes": {
+          "Id": "int64",
+          "ProductId": "object",
+          "UserId": "object",
+          "ProfileName": "object",
+          "HelpfulnessNumerator": "int64",
+          "HelpfulnessDenominator": "int64",
+          "Score": "int64",
+          "Time": "int64",
+          "Summary": "object",
+          "Text": "object"
+        },
+        "memory_usage_mb": 43.37,
+        "duplicate_column_names": []
+      },
+      "columns": {
+        "required_columns": [
+          "Id",
+          "ProductId",
+          "UserId",
+          "ProfileName",
+          "HelpfulnessNumerator",
+          "HelpfulnessDenominator",
+          "Score",
+          "Time",
+          "Summary",
+          "Text"
+        ],
+        "missing_columns": [],
+        "extra_columns": []
+      },
+      "missing_values": {
+        "total_missing_cells": 53,
+        "columns_with_missing": [
+          "ProfileName",
+          "Summary"
+        ],
+        "per_column": {
+          "Id": {
+            "missing_count": 0,
+            "missing_pct": 0.0,
+            "non_missing_count": 568454
+          },
+          "ProductId": {
+            "missing_count": 0,
+            "missing_pct": 0.0,
+            "non_missing_count": 568454,
+            "empty_string_count": 0,
+            "whitespace_only_count": 0,
+            "non_string_value_count": 0,
+            "blank_string_count": 0,
+            "blank_string_pct": 0.0
+          },
+          "UserId": {
+            "missing_count": 0,
+            "missing_pct": 0.0,
+            "non_missing_count": 568454,
+            "empty_string_count": 0,
+            "whitespace_only_count": 0,
+            "non_string_value_count": 0,
+            "blank_string_count": 0,
+            "blank_string_pct": 0.0
+          },
+          "ProfileName": {
+            "missing_count": 26,
+            "missing_pct": 0.0046,
+            "non_missing_count": 568428,
+            "empty_string_count": 0,
+            "whitespace_only_count": 0,
+            "non_string_value_count": 0,
+            "blank_string_count": 0,
+            "blank_string_pct": 0.0
+          },
+          "HelpfulnessNumerator": {
+            "missing_count": 0,
+            "missing_pct": 0.0,
+            "non_missing_count": 568454
+          },
+          "HelpfulnessDenominator": {
+            "missing_count": 0,
+            "missing_pct": 0.0,
+            "non_missing_count": 568454
+          },
+          "Score": {
+            "missing_count": 0,
+            "missing_pct": 0.0,
+            "non_missing_count": 568454
+          },
+          "Time": {
+            "missing_count": 0,
+            "missing_pct": 0.0,
+            "non_missing_count": 568454
+          },
+          "Summary": {
+            "missing_count": 27,
+            "missing_pct": 0.0047,
+            "non_missing_count": 568427,
+            "empty_string_count": 0,
+            "whitespace_only_count": 0,
+            "non_string_value_count": 0,
+            "blank_string_count": 0,
+            "blank_string_pct": 0.0
+          },
+          "Text": {
+            "missing_count": 0,
+            "missing_pct": 0.0,
+            "non_missing_count": 568454,
+            "empty_string_count": 0,
+            "whitespace_only_count": 0,
+            "non_string_value_count": 0,
+            "blank_string_count": 0,
+            "blank_string_pct": 0.0
+          }
+        }
+      },
+      "id": {
+        "column": "Id",
+        "missing_count": 0,
+        "n_unique": 568454,
+        "duplicate_count": 0,
+        "duplicate_pct": 0.0,
+        "is_unique": true,
+        "min": 1,
+        "max": 568454
+      },
+      "duplicates": {
+        "exact_duplicate_rows": 0,
+        "exact_duplicate_rows_pct": 0.0,
+        "exact_duplicate_rows_involved": 0,
+        "duplicate_excluding_id_rows": 281,
+        "duplicate_excluding_id_pct": 0.0494,
+        "duplicate_text_rows": 174875,
+        "duplicate_text_pct": 30.7633,
+        "duplicate_text_rows_involved": 232915,
+        "unique_text_count": 393579,
+        "conflicting_score_text_count": 95,
+        "composite_duplicate_columns": [
+          "UserId",
+          "ProductId",
+          "Time",
+          "Text"
+        ],
+        "composite_duplicate_rows": 1205,
+        "composite_duplicate_pct": 0.212,
+        "duplicate_user_time_text_rows": 174562,
+        "duplicate_user_time_text_pct": 30.7082,
+        "cross_product_duplicate_rows": 173357,
+        "cross_product_duplicate_pct": 30.4962,
+        "cross_product_review_groups": 57862
+      },
+      "score": {
+        "column": "Score",
+        "dtype": "int64",
+        "expected_range": [
+          1,
+          5
+        ],
+        "missing_count": 0,
+        "non_numeric_count": 0,
+        "non_integer_count": 0,
+        "out_of_range_count": 0,
+        "unique_valid_values": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "value_counts": {
+          "1": 52268,
+          "2": 29769,
+          "3": 42640,
+          "4": 80655,
+          "5": 363122
+        },
+        "value_percentages": {
+          "1": 9.1948,
+          "2": 5.2368,
+          "3": 7.501,
+          "4": 14.1885,
+          "5": 63.8789
+        }
+      },
+      "helpfulness": {
+        "strict_policy": false,
+        "numerator_missing": 0,
+        "denominator_missing": 0,
+        "numerator_non_numeric": 0,
+        "denominator_non_numeric": 0,
+        "numerator_negative": 0,
+        "denominator_negative": 0,
+        "numerator_gt_denominator_count": 2,
+        "numerator_gt_denominator_pct": 0.0004,
+        "zero_denominator_count": 270052,
+        "zero_denominator_pct": 47.5064,
+        "positive_denominator_count": 298402,
+        "positive_denominator_pct": 52.4936
+      },
+      "time": {
+        "column": "Time",
+        "missing_count": 0,
+        "non_numeric_count": 0,
+        "non_positive_count": 0,
+        "min_timestamp": 939340800,
+        "max_timestamp": 1351209600,
+        "min_datetime_utc": "1999-10-08T00:00:00+00:00",
+        "max_datetime_utc": "2012-10-26T00:00:00+00:00"
+      },
+      "non_negative_numeric": {
+        "negative_counts": {
+          "Id": 0,
+          "HelpfulnessNumerator": 0,
+          "HelpfulnessDenominator": 0,
+          "Score": 0,
+          "Time": 0
+        }
+      }
+    }
+  },
+  "validation_checks_table": [
+    {
+      "Check": "Id Uniqueness & Completeness",
+      "Result": "568,454 unique (min=1, max=568454), missing=0, duplicates=0",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "ProductId & UserId Completeness",
+      "Result": "ProductId missing=0 (blanks=0), UserId missing=0 (blanks=0)",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "Time Validity (UNIX Timestamps)",
+      "Result": "Range: 1999-10-08 to 2012-10-26, missing/non-numeric=0, non-positive=0",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "Score Integrity (Integer in [1, 5])",
+      "Result": "missing=0, non-numeric=0, non-integer=0, out-of-range=0",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "Unexpected Negative Numerical Values",
+      "Result": "Total negative=0; per column: {'Id': 0, 'HelpfulnessNumerator': 0, 'HelpfulnessDenominator': 0, 'Score': 0, 'Time': 0}",
+      "Classification": "Pass"
+    },
+    {
+      "Check": "Helpfulness: Numerator > Denominator",
+      "Result": "2 rows (0.0004%)",
+      "Classification": "Data-Quality Warning (Non-Blocking)"
+    },
+    {
+      "Check": "Helpfulness: Zero Denominator (0 votes)",
+      "Result": "270,052 rows (47.51%)",
+      "Classification": "Informational (Normal Unvoted Reviews)"
+    },
+    {
+      "Check": "Missing Optional Text (Summary / ProfileName)",
+      "Result": "Summary: 27 (0.0047%), ProfileName: 26 (0.0046%)",
+      "Classification": "Warning"
+    },
+    {
+      "Check": "Duplicate Review Text & Cross-Product Mirroring",
+      "Result": "174,875 duplicate Text (30.76%), 173,357 cross-product, 1,205 same-product, 95 texts with conflicting Score",
+      "Classification": "Warning (Leakage Risk)"
+    }
+  ],
+  "extended_entity_stats": {
+    "duplicate_user_text": 174848,
+    "unique_products": 74258,
+    "unique_users": 256059,
+    "unique_profile_names": 218399
+  }
+}

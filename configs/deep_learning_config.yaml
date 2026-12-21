@@ -37,8 +37,8 @@ phase06:
   training:
     primary_metric: "f1_macro"
     batch_size: 512
-    eval_batch_size: 512
-    epochs: 3
+    eval_batch_size: 1024
+    epochs: 8
     learning_rate: 0.001
     weight_decay: 0.0001
     grad_clip_norm: 1.0
@@ -68,9 +68,9 @@ phase06:
 
     bigru:
       display_name: "Bidirectional GRU"
-      # Disabled for full 568K MPS run (pack_padded_sequence exceeded 32 min on Apple Silicon MPS);
-      # validated in unit tests and the 12,000-review controlled experiment (Val Macro-F1 = 0.5502).
-      enabled: false
+      # Previously disabled on Apple Silicon MPS (pack_padded_sequence exceeded 32 min);
+      # enabled for full-dataset CUDA (Tesla T4) training with cuDNN acceleration.
+      enabled: true
       params:
         embedding_dim: 96
         hidden_dim: 64

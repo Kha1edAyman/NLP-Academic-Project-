@@ -1,0 +1,3 @@
+rank,model_key,model_name,num_parameters,best_epoch,epochs_ran,early_stopped,accuracy,precision_macro,recall_macro,f1_macro,f1_weighted,val_loss,f1_negative,f1_neutral,f1_positive,train_time_sec,val_predict_time_sec,device
+1,text_cnn,Multi-Scale TextCNN (1D-CNN),2954499,3,3,False,0.795961,0.630764,0.717728,0.648459,0.823732,0.644886,0.685833,0.366374,0.893171,312.1947,6.5264,mps
+2,embedding_avg_mlp,Embedding + Masked Mean/Max Pooling MLP,2905475,3,3,False,0.731845,0.597554,0.700686,0.604536,0.777206,0.685254,0.659607,0.31018,0.843821,180.6616,4.5605,mps

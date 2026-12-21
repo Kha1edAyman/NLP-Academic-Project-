@@ -1,0 +1,779 @@
+{
+  "experiment_id": "phase06_bigru_30k_cpu_controlled",
+  "experiment_scope_label": "30K_CPU_CONTROLLED_EXPERIMENT_NOT_FULL_DATASET_BENCHMARK",
+  "is_full_dataset_benchmark": false,
+  "direct_comparison_with_full_dataset_valid": false,
+  "scope_warning": "This is a 30,000-review CPU controlled experiment (7.54% of the 397,918-row training split), evaluated on the unchanged 85,268-row validation and 85,268-row test splits. It is NOT directly comparable to the full-dataset TextCNN, EmbeddingPoolingMLP, or Phase 05 LinearSVC benchmarks.",
+  "generated_at_utc": "2026-12-21T20:23:39.822329+00:00",
+  "resumed_from_checkpoint": true,
+  "test_used_for_tuning_or_selection": false,
+  "selected_model_evaluated_on_test_once": true,
+  "hardware_and_runtime": {
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python_version": "3.13.18",
+    "torch_version": "2.14.1+cpu",
+    "device_used": "cpu",
+    "cpu_count_os": 2,
+    "torch_num_threads": 2,
+    "total_train_time_sec": 4061.8014,
+    "test_predict_time_sec": 87.5453,
+    "total_pipeline_time_sec": 1653.9223,
+    "rss_start_mb": 424.73,
+    "rss_end_mb": 1282.82
+  },
+  "sample_selection_and_splits": {
+    "strategy": "stratified_subsample_dataframe (sklearn stratified train_test_split preserving original row order)",
+    "random_seed": 42,
+    "train_subset_ratio_of_full_train": 0.075392,
+    "full_train_distribution": {
+      "n_samples": 397918,
+      "counts_by_id": {
+        "0": 57426,
+        "1": 29848,
+        "2": 310644
+      },
+      "counts_by_name": {
+        "Negative": 57426,
+        "Neutral": 29848,
+        "Positive": 310644
+      },
+      "percentages": {
+        "Negative": 14.4316,
+        "Neutral": 7.501,
+        "Positive": 78.0673
+      }
+    },
+    "selected_30k_train_distribution": {
+      "n_samples": 30000,
+      "counts_by_id": {
+        "0": 4330,
+        "1": 2250,
+        "2": 23420
+      },
+      "counts_by_name": {
+        "Negative": 4330,
+        "Neutral": 2250,
+        "Positive": 23420
+      },
+      "percentages": {
+        "Negative": 14.4333,
+        "Neutral": 7.5,
+        "Positive": 78.0667
+      }
+    },
+    "unchanged_val_distribution": {
+      "n_samples": 85268,
+      "counts_by_id": {
+        "0": 12306,
+        "1": 6396,
+        "2": 66566
+      },
+      "counts_by_name": {
+        "Negative": 12306,
+        "Neutral": 6396,
+        "Positive": 66566
+      },
+      "percentages": {
+        "Negative": 14.4321,
+        "Neutral": 7.5011,
+        "Positive": 78.0668
+      }
+    },
+    "unchanged_test_distribution": {
+      "n_samples": 85268,
+      "counts_by_id": {
+        "0": 12305,
+        "1": 6396,
+        "2": 66567
+      },
+      "counts_by_name": {
+        "Negative": 12305,
+        "Neutral": 6396,
+        "Positive": 66567
+      },
+      "percentages": {
+        "Negative": 14.431,
+        "Neutral": 7.5011,
+        "Positive": 78.068
+      }
+    },
+    "leakage_checks": {
+      "id_overlaps": {
+        "train_val": 0,
+        "train_test": 0,
+        "val_test": 0
+      },
+      "group_overlaps": {
+        "train_val": 0,
+        "train_test": 0,
+        "val_test": 0
+      },
+      "val_split_unchanged": true,
+      "test_split_unchanged": true
+    },
+    "vocabulary": {
+      "fitted_on": "30k_train_subset_only",
+      "vocab_size": 19593,
+      "max_vocab_size": 30000,
+      "min_freq": 2,
+      "max_seq_len": 160,
+      "total_train_tokens": 2443162,
+      "unique_train_tokens": 32695
+    },
+    "encoding_stats": {
+      "train": {
+        "n_samples": 30000,
+        "max_seq_len": 160,
+        "empty_sequences": 0,
+        "truncated_sequences": 3059,
+        "truncated_pct": 10.1967,
+        "total_encoded_tokens": 2139191,
+        "oov_tokens": 11046,
+        "oov_rate_pct": 0.5164,
+        "mean_seq_len": 71.3064,
+        "median_seq_len": 57.0,
+        "p95_seq_len": 160.0
+      },
+      "val": {
+        "n_samples": 85268,
+        "max_seq_len": 160,
+        "empty_sequences": 0,
+        "truncated_sequences": 8614,
+        "truncated_pct": 10.1023,
+        "total_encoded_tokens": 6084938,
+        "oov_tokens": 59230,
+        "oov_rate_pct": 0.9734,
+        "mean_seq_len": 71.3625,
+        "median_seq_len": 57.0,
+        "p95_seq_len": 160.0
+      },
+      "test": {
+        "n_samples": 85268,
+        "max_seq_len": 160,
+        "empty_sequences": 0,
+        "truncated_sequences": 8792,
+        "truncated_pct": 10.311,
+        "total_encoded_tokens": 6070625,
+        "oov_tokens": 58545,
+        "oov_rate_pct": 0.9644,
+        "mean_seq_len": 71.1946,
+        "median_seq_len": 57.0,
+        "p95_seq_len": 160.0
+      }
+    },
+    "memory_estimate_mb": {
+      "sequence_tensors_mb": 244.79,
+      "embedding_and_optimizer_mb": 28.7,
+      "single_batch_embeddings_mb": 15.0,
+      "estimated_total_mb": 288.5
+    }
+  },
+  "configuration": {
+    "model_key": "bigru",
+    "display_name": "Bidirectional GRU (30K CPU Controlled Experiment)",
+    "architecture_params": {
+      "embedding_dim": 96,
+      "hidden_dim": 64,
+      "num_layers": 1,
+      "rnn_type": "gru",
+      "bidirectional": true,
+      "dropout": 0.3
+    },
+    "num_parameters": 1944419,
+    "batch_size": 256,
+    "eval_batch_size": 256,
+    "max_epochs": 8,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "grad_clip_norm": 1.0,
+    "use_class_weights": true,
+    "class_weights_from_30k_train": [
+      2.309469,
+      4.444445,
+      0.426985
+    ],
+    "early_stopping_patience": 2,
+    "early_stopping_min_delta": 0.0005,
+    "primary_metric": "f1_macro",
+    "random_seed": 42
+  },
+  "training_outcome": {
+    "epochs_ran": 8,
+    "best_epoch": 7,
+    "early_stopped": false,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.072409,
+        "train_accuracy": 0.458833,
+        "val_loss": 0.956998,
+        "val_accuracy": 0.655475,
+        "val_f1_macro": 0.456005,
+        "val_f1_weighted": 0.686358,
+        "val_f1_negative": 0.427459,
+        "val_f1_neutral": 0.155311,
+        "val_f1_positive": 0.785246,
+        "epoch_time_sec": 504.1786,
+        "val_predict_time_sec": 81.4068,
+        "logged_at_utc": "2026-12-21T19:13:19.065994+00:00"
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.950599,
+        "train_accuracy": 0.5968,
+        "val_loss": 0.87563,
+        "val_accuracy": 0.64492,
+        "val_f1_macro": 0.501569,
+        "val_f1_weighted": 0.700481,
+        "val_f1_negative": 0.470023,
+        "val_f1_neutral": 0.248134,
+        "val_f1_positive": 0.78655,
+        "epoch_time_sec": 508.0085,
+        "val_predict_time_sec": 91.0917,
+        "logged_at_utc": "2026-12-21T19:21:47.145929+00:00"
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.864305,
+        "train_accuracy": 0.652167,
+        "val_loss": 0.841536,
+        "val_accuracy": 0.729113,
+        "val_f1_macro": 0.556407,
+        "val_f1_weighted": 0.764037,
+        "val_f1_negative": 0.531782,
+        "val_f1_neutral": 0.284377,
+        "val_f1_positive": 0.853062,
+        "epoch_time_sec": 487.1556,
+        "val_predict_time_sec": 74.6683,
+        "logged_at_utc": "2026-12-21T19:29:54.408421+00:00"
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.800545,
+        "train_accuracy": 0.692167,
+        "val_loss": 0.799621,
+        "val_accuracy": 0.717174,
+        "val_f1_macro": 0.56581,
+        "val_f1_weighted": 0.760863,
+        "val_f1_negative": 0.575599,
+        "val_f1_neutral": 0.280569,
+        "val_f1_positive": 0.841261,
+        "epoch_time_sec": 502.1397,
+        "val_predict_time_sec": 88.9465,
+        "logged_at_utc": "2026-12-21T19:38:16.655375+00:00"
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.74031,
+        "train_accuracy": 0.723833,
+        "val_loss": 0.799906,
+        "val_accuracy": 0.756427,
+        "val_f1_macro": 0.592068,
+        "val_f1_weighted": 0.787991,
+        "val_f1_negative": 0.597425,
+        "val_f1_neutral": 0.309592,
+        "val_f1_positive": 0.869188,
+        "epoch_time_sec": 516.201,
+        "val_predict_time_sec": 88.3323,
+        "logged_at_utc": "2026-12-21T19:46:52.956966+00:00"
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.700538,
+        "train_accuracy": 0.736067,
+        "val_loss": 0.910136,
+        "val_accuracy": 0.784503,
+        "val_f1_macro": 0.591275,
+        "val_f1_weighted": 0.804771,
+        "val_f1_negative": 0.542606,
+        "val_f1_neutral": 0.332616,
+        "val_f1_positive": 0.898604,
+        "epoch_time_sec": 519.3323,
+        "val_predict_time_sec": 87.5527,
+        "logged_at_utc": "2026-12-21T20:05:06.525468+00:00"
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.657941,
+        "train_accuracy": 0.754367,
+        "val_loss": 0.818381,
+        "val_accuracy": 0.78964,
+        "val_f1_macro": 0.618316,
+        "val_f1_weighted": 0.811908,
+        "val_f1_negative": 0.637695,
+        "val_f1_neutral": 0.326499,
+        "val_f1_positive": 0.890755,
+        "epoch_time_sec": 518.8965,
+        "val_predict_time_sec": 96.2473,
+        "logged_at_utc": "2026-12-21T20:13:45.584453+00:00"
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.611759,
+        "train_accuracy": 0.770533,
+        "val_loss": 0.807737,
+        "val_accuracy": 0.78231,
+        "val_f1_macro": 0.618711,
+        "val_f1_weighted": 0.810031,
+        "val_f1_negative": 0.636442,
+        "val_f1_neutral": 0.331598,
+        "val_f1_positive": 0.888093,
+        "epoch_time_sec": 504.9968,
+        "val_predict_time_sec": 84.3023,
+        "logged_at_utc": "2026-12-21T20:22:10.758702+00:00"
+      }
+    ]
+  },
+  "validation_metrics": {
+    "n_samples": 85268,
+    "accuracy": 0.78964,
+    "precision_macro": 0.602639,
+    "recall_macro": 0.66341,
+    "f1_macro": 0.618316,
+    "f1_weighted": 0.811908,
+    "precision_weighted": 0.844965,
+    "recall_weighted": 0.78964,
+    "labels": [
+      0,
+      1,
+      2
+    ],
+    "class_names": {
+      "0": "Negative",
+      "1": "Neutral",
+      "2": "Positive"
+    },
+    "per_class": {
+      "Negative": {
+        "class_id": 0,
+        "precision": 0.618415,
+        "recall": 0.658216,
+        "f1_score": 0.637695,
+        "support": 12306
+      },
+      "Neutral": {
+        "class_id": 1,
+        "precision": 0.245008,
+        "recall": 0.489212,
+        "f1_score": 0.326499,
+        "support": 6396
+      },
+      "Positive": {
+        "class_id": 2,
+        "precision": 0.944494,
+        "recall": 0.842803,
+        "f1_score": 0.890755,
+        "support": 66566
+      }
+    },
+    "confusion_matrix": [
+      [
+        8100,
+        2585,
+        1621
+      ],
+      [
+        1591,
+        3129,
+        1676
+      ],
+      [
+        3407,
+        7057,
+        56102
+      ]
+    ],
+    "classification_report_dict": {
+      "Negative": {
+        "precision": 0.6184150251946862,
+        "recall": 0.6582155046318869,
+        "f1-score": 0.6376948512045347,
+        "support": 12306.0
+      },
+      "Neutral": {
+        "precision": 0.2450082217524078,
+        "recall": 0.4892120075046904,
+        "f1-score": 0.326498669588355,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9444940150507585,
+        "recall": 0.8428026319742812,
+        "f1-score": 0.8907553685547572,
+        "support": 66566.0
+      },
+      "accuracy": 0.7896397241638129,
+      "macro avg": {
+        "precision": 0.6026390873326175,
+        "recall": 0.6634100480369528,
+        "f1-score": 0.6183162964492156,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8449650102294296,
+        "recall": 0.7896397241638129,
+        "f1-score": 0.8119081037766347,
+        "support": 85268.0
+      }
+    },
+    "loss": 0.818381,
+    "predict_time_sec": 96.247271
+  },
+  "test_metrics": {
+    "n_samples": 85268,
+    "accuracy": 0.780562,
+    "precision_macro": 0.594045,
+    "recall_macro": 0.65403,
+    "f1_macro": 0.607742,
+    "f1_weighted": 0.80476,
+    "precision_weighted": 0.840957,
+    "recall_weighted": 0.780562,
+    "labels": [
+      0,
+      1,
+      2
+    ],
+    "class_names": {
+      "0": "Negative",
+      "1": "Neutral",
+      "2": "Positive"
+    },
+    "per_class": {
+      "Negative": {
+        "class_id": 0,
+        "precision": 0.603879,
+        "recall": 0.635189,
+        "f1_score": 0.619138,
+        "support": 12305
+      },
+      "Neutral": {
+        "class_id": 1,
+        "precision": 0.235281,
+        "recall": 0.491714,
+        "f1_score": 0.318272,
+        "support": 6396
+      },
+      "Positive": {
+        "class_id": 2,
+        "precision": 0.942976,
+        "recall": 0.835189,
+        "f1_score": 0.885816,
+        "support": 66567
+      }
+    },
+    "confusion_matrix": [
+      [
+        7816,
+        2775,
+        1714
+      ],
+      [
+        1603,
+        3145,
+        1648
+      ],
+      [
+        3524,
+        7447,
+        55596
+      ]
+    ],
+    "classification_report_dict": {
+      "Negative": {
+        "precision": 0.6038785443869273,
+        "recall": 0.6351889475822836,
+        "f1-score": 0.6191381495564005,
+        "support": 12305.0
+      },
+      "Neutral": {
+        "precision": 0.2352809156878881,
+        "recall": 0.4917135709818637,
+        "f1-score": 0.31827151748216365,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9429763560500696,
+        "recall": 0.8351886069674163,
+        "f1-score": 0.8858155745867357,
+        "support": 66567.0
+      },
+      "accuracy": 0.7805624618848807,
+      "macro avg": {
+        "precision": 0.5940452720416284,
+        "recall": 0.6540303751771878,
+        "f1-score": 0.6077417472084332,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8409566228667948,
+        "recall": 0.7805624618848807,
+        "f1-score": 0.804759639133352,
+        "support": 85268.0
+      }
+    },
+    "loss": 0.822974,
+    "predict_time_sec": 87.545273
+  },
+  "validation_error_analysis": {
+    "total_samples": 85268,
+    "total_correct": 67331,
+    "total_errors": 17937,
+    "overall_error_rate_pct": 21.036,
+    "per_class_errors": {
+      "Negative": {
+        "support": 12306,
+        "correct": 8100,
+        "misclassified": 4206,
+        "error_rate_pct": 34.1784
+      },
+      "Neutral": {
+        "support": 6396,
+        "correct": 3129,
+        "misclassified": 3267,
+        "error_rate_pct": 51.0788
+      },
+      "Positive": {
+        "support": 66566,
+        "correct": 56102,
+        "misclassified": 10464,
+        "error_rate_pct": 15.7197
+      }
+    },
+    "top_confusion_pairs": [
+      {
+        "true_class": "Positive",
+        "predicted_class": "Neutral",
+        "count": 7057,
+        "pct_of_all_errors": 39.3433,
+        "pct_of_true_class": 10.6015
+      },
+      {
+        "true_class": "Positive",
+        "predicted_class": "Negative",
+        "count": 3407,
+        "pct_of_all_errors": 18.9943,
+        "pct_of_true_class": 5.1182
+      },
+      {
+        "true_class": "Negative",
+        "predicted_class": "Neutral",
+        "count": 2585,
+        "pct_of_all_errors": 14.4116,
+        "pct_of_true_class": 21.006
+      },
+      {
+        "true_class": "Neutral",
+        "predicted_class": "Positive",
+        "count": 1676,
+        "pct_of_all_errors": 9.3438,
+        "pct_of_true_class": 26.2039
+      },
+      {
+        "true_class": "Negative",
+        "predicted_class": "Positive",
+        "count": 1621,
+        "pct_of_all_errors": 9.0372,
+        "pct_of_true_class": 13.1724
+      },
+      {
+        "true_class": "Neutral",
+        "predicted_class": "Negative",
+        "count": 1591,
+        "pct_of_all_errors": 8.8699,
+        "pct_of_true_class": 24.8749
+      }
+    ]
+  },
+  "test_error_analysis": {
+    "total_samples": 85268,
+    "total_correct": 66557,
+    "total_errors": 18711,
+    "overall_error_rate_pct": 21.9438,
+    "per_class_errors": {
+      "Negative": {
+        "support": 12305,
+        "correct": 7816,
+        "misclassified": 4489,
+        "error_rate_pct": 36.4811
+      },
+      "Neutral": {
+        "support": 6396,
+        "correct": 3145,
+        "misclassified": 3251,
+        "error_rate_pct": 50.8286
+      },
+      "Positive": {
+        "support": 66567,
+        "correct": 55596,
+        "misclassified": 10971,
+        "error_rate_pct": 16.4811
+      }
+    },
+    "top_confusion_pairs": [
+      {
+        "true_class": "Positive",
+        "predicted_class": "Neutral",
+        "count": 7447,
+        "pct_of_all_errors": 39.8001,
+        "pct_of_true_class": 11.1872
+      },
+      {
+        "true_class": "Positive",
+        "predicted_class": "Negative",
+        "count": 3524,
+        "pct_of_all_errors": 18.8338,
+        "pct_of_true_class": 5.2939
+      },
+      {
+        "true_class": "Negative",
+        "predicted_class": "Neutral",
+        "count": 2775,
+        "pct_of_all_errors": 14.8308,
+        "pct_of_true_class": 22.5518
+      },
+      {
+        "true_class": "Negative",
+        "predicted_class": "Positive",
+        "count": 1714,
+        "pct_of_all_errors": 9.1604,
+        "pct_of_true_class": 13.9293
+      },
+      {
+        "true_class": "Neutral",
+        "predicted_class": "Positive",
+        "count": 1648,
+        "pct_of_all_errors": 8.8077,
+        "pct_of_true_class": 25.7661
+      },
+      {
+        "true_class": "Neutral",
+        "predicted_class": "Negative",
+        "count": 1603,
+        "pct_of_all_errors": 8.5672,
+        "pct_of_true_class": 25.0625
+      }
+    ]
+  },
+  "context_comparison_non_equivalent": [
+    {
+      "experiment": "Phase 06 BiGRU (THIS RUN \u2014 30K CPU Controlled)",
+      "model_key": "bigru",
+      "data_scope": "controlled_30k_train__full_val_test",
+      "train_samples": 30000,
+      "val_samples": 85268,
+      "device": "cpu",
+      "direct_comparison_with_full_dataset": false,
+      "num_parameters": 1944419,
+      "val_f1_macro": 0.618316,
+      "val_f1_weighted": 0.811908,
+      "val_accuracy": 0.78964,
+      "val_f1_negative": 0.637695,
+      "val_f1_neutral": 0.326499,
+      "val_f1_positive": 0.890755,
+      "test_f1_macro": 0.607742,
+      "test_accuracy": 0.780562,
+      "train_time_sec": 4061.8
+    },
+    {
+      "experiment": "Phase 06 Embedding + Masked Mean/Max Pooling MLP (Full Dataset MPS)",
+      "model_key": "embedding_avg_mlp",
+      "data_scope": "full_dataset_398k_train__full_val_test",
+      "train_samples": 397918,
+      "val_samples": 85268,
+      "device": "mps",
+      "direct_comparison_with_full_dataset": true,
+      "num_parameters": 2905475,
+      "val_f1_macro": 0.604536,
+      "val_f1_weighted": 0.777206,
+      "val_accuracy": 0.731845,
+      "val_f1_negative": 0.659607,
+      "val_f1_neutral": 0.31018,
+      "val_f1_positive": 0.843821,
+      "test_f1_macro": null,
+      "test_accuracy": null,
+      "train_time_sec": 180.66
+    },
+    {
+      "experiment": "Phase 06 Multi-Scale TextCNN (1D-CNN) (Full Dataset MPS)",
+      "model_key": "text_cnn",
+      "data_scope": "full_dataset_398k_train__full_val_test",
+      "train_samples": 397918,
+      "val_samples": 85268,
+      "device": "mps",
+      "direct_comparison_with_full_dataset": true,
+      "num_parameters": 2954499,
+      "val_f1_macro": 0.648459,
+      "val_f1_weighted": 0.823732,
+      "val_accuracy": 0.795961,
+      "val_f1_negative": 0.685833,
+      "val_f1_neutral": 0.366374,
+      "val_f1_positive": 0.893171,
+      "test_f1_macro": 0.645241,
+      "test_accuracy": 0.792196,
+      "train_time_sec": 312.19
+    },
+    {
+      "experiment": "Phase 05 Linear SVM (LinearSVC) (linear_svc__tuned, Full Dataset CPU)",
+      "model_key": "linear_svc",
+      "data_scope": "full_dataset_398k_train__full_val_test",
+      "train_samples": 397918,
+      "val_samples": 85268,
+      "device": "cpu",
+      "direct_comparison_with_full_dataset": true,
+      "num_parameters": null,
+      "val_f1_macro": 0.711856,
+      "val_f1_weighted": 0.881011,
+      "val_accuracy": 0.88182,
+      "val_f1_negative": 0.763373,
+      "val_f1_neutral": 0.425687,
+      "val_f1_positive": 0.946509,
+      "test_f1_macro": null,
+      "test_accuracy": null,
+      "train_time_sec": 23.67
+    }
+  ],
+  "reloaded_inference_smoke_check": [
+    {
+      "review": "Excellent coffee! Fresh aroma, delicious taste, and fast delivery. Highly recommend!",
+      "predicted_id": 2,
+      "predicted_label": "Positive",
+      "probabilities": {
+        "Negative": 2.4e-05,
+        "Neutral": 0.000162,
+        "Positive": 0.999814
+      }
+    },
+    {
+      "review": "Terrible quality. Package arrived damaged and stale. Complete waste of money.",
+      "predicted_id": 0,
+      "predicted_label": "Negative",
+      "probabilities": {
+        "Negative": 0.996697,
+        "Neutral": 0.003075,
+        "Positive": 0.000228
+      }
+    },
+    {
+      "review": "It is okay, nothing special. Average flavor for the price.",
+      "predicted_id": 1,
+      "predicted_label": "Neutral",
+      "probabilities": {
+        "Negative": 0.009378,
+        "Neutral": 0.979055,
+        "Positive": 0.011568
+      }
+    }
+  ],
+  "artifacts": {
+    "models_dir_gitignored": "reports/models/phase06_bigru_30k_cpu_extended",
+    "best_model_pt": "reports/models/phase06_bigru_30k_cpu_extended/best_bigru_model.pt",
+    "best_model_sha256": "d69e3b986858d88c77888f044b6a385708c4eb6f684b974e2451fcdc4d41a5d1",
+    "best_model_size_bytes": 7783136,
+    "resume_checkpoint_pt": "reports/models/phase06_bigru_30k_cpu_extended/latest_checkpoint.pt",
+    "vocabulary_json": "reports/models/phase06_bigru_30k_cpu_extended/dl_vocabulary.json",
+    "epoch_history_csv": "reports/experiments/phase06_bigru_30k_cpu_extended/phase06_bigru_30k_epoch_history.csv",
+    "context_comparison_csv": "reports/experiments/phase06_bigru_30k_cpu_extended/phase06_bigru_30k_context_comparison.csv",
+    "figure_learning_curves": "reports/experiments/phase06_bigru_30k_cpu_extended/06_bigru_30k_learning_curves.png",
+    "figure_confusion_matrices": "reports/experiments/phase06_bigru_30k_cpu_extended/06_bigru_30k_confusion_matrices.png"
+  }
+}

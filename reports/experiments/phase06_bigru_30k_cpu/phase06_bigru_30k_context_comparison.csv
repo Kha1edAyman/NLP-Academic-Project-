@@ -1,0 +1,5 @@
+experiment,model_key,data_scope,train_samples,val_samples,device,direct_comparison_with_full_dataset,num_parameters,val_f1_macro,val_f1_weighted,val_accuracy,val_f1_negative,val_f1_neutral,val_f1_positive,test_f1_macro,test_accuracy,train_time_sec
+Phase 06 BiGRU (THIS RUN — 30K CPU Controlled),bigru,controlled_30k_train__full_val_test,30000,85268,cpu,False,1944419.0,0.592068,0.787991,0.756427,0.597425,0.309592,0.869188,0.586317,0.750563,2518.16
+Phase 06 Embedding + Masked Mean/Max Pooling MLP (Full Dataset MPS),embedding_avg_mlp,full_dataset_398k_train__full_val_test,397918,85268,mps,True,2905475.0,0.604536,0.777206,0.731845,0.659607,0.31018,0.843821,,,180.66
+Phase 06 Multi-Scale TextCNN (1D-CNN) (Full Dataset MPS),text_cnn,full_dataset_398k_train__full_val_test,397918,85268,mps,True,2954499.0,0.648459,0.823732,0.795961,0.685833,0.366374,0.893171,0.645241,0.792196,312.19
+"Phase 05 Linear SVM (LinearSVC) (linear_svc__tuned, Full Dataset CPU)",linear_svc,full_dataset_398k_train__full_val_test,397918,85268,cpu,True,,0.711856,0.881011,0.88182,0.763373,0.425687,0.946509,,,23.67

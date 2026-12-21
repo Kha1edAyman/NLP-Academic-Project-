@@ -27,7 +27,14 @@ class TestModelsPackageContracts(unittest.TestCase):
         self.assertIn("f1_macro", SUPPORTED_SELECTION_METRICS)
         self.assertEqual(
             set(SUPPORTED_MODEL_CLASSES.keys()),
-            {"multinomial_nb", "complement_nb", "logistic_regression", "linear_svc"},
+            {
+                "dummy",
+                "dummy_most_frequent",
+                "multinomial_nb",
+                "complement_nb",
+                "logistic_regression",
+                "linear_svc",
+            },
         )
         self.assertTrue({"embedding_avg_mlp", "text_cnn", "bigru", "bilstm"}.issubset(SUPPORTED_DL_ARCHITECTURES))
         self.assertEqual(SUPPORTED_FINETUNE_STRATEGIES, {"frozen_encoder", "partial_last_k", "full_finetune"})

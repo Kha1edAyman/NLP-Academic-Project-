@@ -182,7 +182,7 @@
         ],
         "format": "csr",
         "dtype": "float32",
-        "nnz": 45482614,
+        "nnz": 45482562,
         "density": 0.00114301,
         "sparsity_pct": 99.885699
       },
@@ -193,9 +193,9 @@
         ],
         "format": "csr",
         "dtype": "float32",
-        "nnz": 9603069,
-        "density": 0.00112622,
-        "sparsity_pct": 99.887378
+        "nnz": 9603096,
+        "density": 0.00112623,
+        "sparsity_pct": 99.887377
       },
       "test": {
         "shape": [
@@ -204,9 +204,9 @@
         ],
         "format": "csr",
         "dtype": "float32",
-        "nnz": 9620537,
-        "density": 0.00112827,
-        "sparsity_pct": 99.887173
+        "nnz": 9620592,
+        "density": 0.00112828,
+        "sparsity_pct": 99.887172
       }
     },
     "zero_train_support_terms": 0

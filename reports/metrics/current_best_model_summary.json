@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "selection_status": "PROVISIONAL_PENDING_PHASES_07_08_TRANSFORMERS",
+  "primary_selection_metric": "val_f1_macro",
+  "test_used_for_selection": false,
+  "data_scope": "full_dataset",
+  "split_sizes": {
+    "train": 397918,
+    "val": 85268,
+    "test": 85268
+  },
+  "best_traditional_ml": {
+    "phase": "Phase 05",
+    "run_id": "linear_svc__tuned",
+    "model_key": "linear_svc",
+    "display_name": "Linear SVM (LinearSVC)",
+    "params": {
+      "C": 0.1,
+      "class_weight": "balanced",
+      "dual": "auto",
+      "max_iter": 2000,
+      "random_state": 42
+    },
+    "val_f1_macro": 0.711856,
+    "val_f1_weighted": 0.881011,
+    "val_accuracy": 0.88182,
+    "val_f1_negative": 0.763373,
+    "val_f1_neutral": 0.425687,
+    "val_f1_positive": 0.946509,
+    "test_set_touched": false,
+    "test_metrics": null,
+    "train_time_sec": 23.6734,
+    "device": "cpu",
+    "retrained": false,
+    "additional_epochs": false,
+    "source_artifacts": [
+      "reports/metrics/phase05_model_comparison.csv",
+      "reports/metrics/phase05_traditional_ml_summary.json",
+      "reports/metrics/phase06_vs_phase05_comparison.json"
+    ]
+  },
+  "best_deep_learning": {
+    "phase": "Phase 06",
+    "model_key": "text_cnn",
+    "display_name": "Multi-Scale TextCNN (1D-CNN)",
+    "num_parameters": 2954499,
+    "best_epoch": 3,
+    "epochs_ran": 3,
+    "early_stopped": false,
+    "val_f1_macro": 0.648459,
+    "val_f1_weighted": 0.823732,
+    "val_accuracy": 0.795961,
+    "val_f1_negative": 0.685833,
+    "val_f1_neutral": 0.366374,
+    "val_f1_positive": 0.893171,
+    "val_loss": 0.644886,
+    "test_metrics_reporting_only": {
+      "n_samples": 85268,
+      "f1_macro": 0.645241,
+      "f1_weighted": 0.82056,
+      "accuracy": 0.792196,
+      "f1_negative": 0.6794,
+      "f1_neutral": 0.365991,
+      "f1_positive": 0.890331,
+      "loss": 0.641025,
+      "predict_time_sec": 7.08244
+    },
+    "train_time_sec": 312.1947,
+    "device": "mps",
+    "source_artifacts": [
+      "reports/metrics/phase06_model_comparison.csv",
+      "reports/metrics/phase06_deep_learning_summary.json",
+      "reports/metrics/phase06_vs_phase05_comparison.json"
+    ]
+  },
+  "current_overall_best": {
+    "phase": "Phase 05",
+    "model_family": "traditional_ml",
+    "run_id": "linear_svc__tuned",
+    "model_key": "linear_svc",
+    "display_name": "Linear SVM (LinearSVC)",
+    "selection_status": "PROVISIONAL_PENDING_PHASES_07_08_TRANSFORMERS",
+    "val_f1_macro": 0.711856,
+    "val_f1_weighted": 0.881011,
+    "val_accuracy": 0.88182,
+    "margin_over_best_deep_learning": {
+      "val_f1_macro": 0.063397,
+      "val_f1_weighted": 0.057279,
+      "val_accuracy": 0.085859
+    },
+    "linear_svc_note": "Existing tuned LinearSVC preserved unchanged; not retrained and not trained for additional epochs."
+  },
+  "verified_cross_phase_comparison": {
+    "status": "VERIFIED",
+    "fair_comparison_verified": true,
+    "val_agreement_count": 71212,
+    "val_disagreement_count": 14056,
+    "val_agreement_rate": 0.835155,
+    "delta_text_cnn_minus_linear_svc": {
+      "val_f1_macro": -0.063397,
+      "val_accuracy": -0.085859
+    }
+  },
+  "non_equivalent_controlled_experiments": [
+    {
+      "experiment": "Phase 06 BiGRU Extended 30K CPU (best epoch 7/8)",
+      "model_key": "bigru",
+      "train_samples": 30000,
+      "val_samples": 85268,
+      "test_samples": 85268,
+      "device": "cpu",
+      "val_f1_macro": 0.618316,
+      "val_f1_weighted": 0.811908,
+      "val_accuracy": 0.78964,
+      "test_f1_macro_reporting_only": 0.607742,
+      "test_accuracy_reporting_only": 0.780562,
+      "direct_comparison_with_full_dataset": false,
+      "source_artifact": "reports/experiments/phase06_bigru_30k_cpu_extended/phase06_bigru_30k_summary.json"
+    },
+    {
+      "experiment": "Phase 06 BiGRU Initial 30K CPU (best epoch 5/5)",
+      "model_key": "bigru",
+      "train_samples": 30000,
+      "val_samples": 85268,
+      "test_samples": 85268,
+      "device": "cpu",
+      "val_f1_macro": 0.592068,
+      "val_f1_weighted": 0.787991,
+      "val_accuracy": 0.756427,
+      "test_f1_macro_reporting_only": 0.586317,
+      "test_accuracy_reporting_only": 0.750563,
+      "direct_comparison_with_full_dataset": false,
+      "source_artifact": "reports/experiments/phase06_bigru_30k_cpu/phase06_bigru_30k_summary.json"
+    }
+  ],
+  "discrepancies_and_notes": [
+    "Task prompt listed TextCNN metrics (val_f1_macro=0.6655, val_accuracy=0.8174, test_f1_macro=0.6600, test_accuracy=0.8130) that do not appear anywhere in the repository or git history. All values in this summary strictly match the actual committed Phase 06 artifacts (val_f1_macro=0.648459, val_accuracy=0.795961, test_f1_macro=0.645241, test_accuracy=0.792196).",
+    "Local gitignored model binaries (reports/models/best_traditional_ml_model.joblib, reports/models/phase06/best_dl_model.pt) and DataSet/processed/ files are not present in this checkout.",
+    "Phases 07-08 (Transformers) have not yet produced executed full-dataset benchmark artifacts; selection remains provisional."
+  ]
+}

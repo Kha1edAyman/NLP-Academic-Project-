@@ -145,4 +145,11 @@ Executed via `python scripts/run_phase05.py` (`test_set_touched = False`, peak R
 | 8 | `multinomial_nb__default` | Multinomial Naive Bayes (`alpha=1.0, fit_prior=True`) | default | 0.5495 | 0.8179 | 0.8526 | 0.6498 | 0.0787 | 0.9200 | 0.23 |
 | 9 | `dummy_most_frequent__baseline` | DummyClassifier (`most_frequent`) | baseline | 0.2923 | 0.6845 | 0.7807 | 0.0000 | 0.0000 | 0.8768 | 0.04 |
 
-**Selected Winner:** `linear_svc__tuned` (`Val Macro-F1 = 0.7119`, `+0.4196` over `DummyClassifier` baseline).
+**Selected Winner:** `linear_svc__tuned` (`Val Macro-F1 = 0.7119`, `Val Accuracy = 0.8818`, `+0.4196` over `DummyClassifier` baseline).
+
+### Cross-Phase Model Status (Provisional)
+
+- **Best Traditional ML Model:** `linear_svc__tuned` (Linear SVM / `LinearSVC`)
+- **Best Deep Learning Model:** Multi-Scale `TextCNN` (`text_cnn`, Phase 06 — `Val Macro-F1 = 0.6485`, `Val Accuracy = 0.7960`)
+- **Current Overall Best Model:** **`linear_svc__tuned`** (`+0.0634` Val Macro-F1 over `TextCNN`; **provisional** pending Phases 07–08 Transformer experiments)
+- **Training & Test-Set Notes:** `LinearSVC` was not modified, retrained, or trained for additional epochs (LIBLINEAR convex solver fitted once per hyperparameter candidate). Selection is based strictly on Validation Macro-F1; `X_test` remained untouched (`test_set_touched = False`). See [`reports/current_model_comparison.md`](../reports/current_model_comparison.md).

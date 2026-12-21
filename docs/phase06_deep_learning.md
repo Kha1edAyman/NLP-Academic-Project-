@@ -97,6 +97,11 @@ Authoritative results recorded in [`reports/metrics/phase06_deep_learning_summar
 - **Delta (`Phase 06 - Phase 05`):** **`-0.0634`** Val Macro-F1 (`-0.0859` Val Accuracy)
 - **Prediction Agreement:** `71,212 / 85,268` (`83.52%` agreement; `14,056` disagreements)
 
+**Current Cross-Phase Designations (Provisional Pending Phases 07–08):**
+- **Best Traditional ML Model:** `LinearSVC` (`linear_svc__tuned`, Phase 05 — `Val Macro-F1 = 0.7119`, `Val Accuracy = 0.8818`; not retrained or trained for additional epochs; test set untouched)
+- **Best Deep Learning Model:** Multi-Scale `TextCNN` (`text_cnn`, Phase 06 — `Val Macro-F1 = 0.6485`, `Val Accuracy = 0.7960`; held-out test metrics preserved for reporting only: `Test Macro-F1 = 0.6452`, `Test Accuracy = 0.7922`)
+- **Current Overall Best Model:** **`LinearSVC` (`linear_svc__tuned`)**, based strictly on Validation Macro-F1 (provisional until Phases 07–08 Transformer experiments complete). See [`reports/current_model_comparison.md`](../reports/current_model_comparison.md).
+
 ---
 
 ## 5. Historical Experiment Record (Earlier `12,000`-Review Controlled CPU Run)

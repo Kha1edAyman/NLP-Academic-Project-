@@ -26,17 +26,37 @@ The project uses the public Amazon Customer Reviews dataset hosted on Hugging Fa
 
 Full schema, data quality findings, and EDA documentation are maintained in [`docs/dataset_documentation.md`](docs/dataset_documentation.md).
 
-## Current Best Model Status (Provisional)
+## Final Selected Model & Cross-Family Results
 
-> **Provisional Selection:** Model selection remains **provisional** until **Phases 07–08 (Transformer experiments)** are completed. Selection is strictly based on **Validation Macro-F1** on the full `85,268`-row validation split (test set never used for selection).
+> **Status: FINALIZED (Phases 01–10 Executed).** Selection is based strictly on **Validation Macro-F1** within `full_dataset` scope (`85,268` val reviews); held-out test metrics were evaluated once after selection froze (`test_metrics_used_in_selection = False`).
 
-| Designation | Model | Phase | Val Macro-F1 | Val Accuracy | Notes |
-| --- | --- | --- | ---: | ---: | --- |
-| **Best Traditional ML Model** | **Linear SVM (`linear_svc__tuned`)** | Phase 05 | **0.7117** | **0.8818** | Tuned (`C=0.1, class_weight="balanced"`, CPU); test set untouched *(archived original: `0.7119`)* |
-| **Best Deep Learning Model** | **Bidirectional GRU (`bigru`)** | Phase 06 | **0.7046** | **0.8616** | Full-dataset Tesla T4 CUDA (best epoch 7/8); held-out test *(reporting only)*: `0.7013` Macro-F1, `0.8564` Accuracy |
-| **Current Overall Best Model** | **Linear SVM (`linear_svc__tuned`)** | Phase 05 | **0.7117** | **0.8818** | Leads `BiGRU` by **`+0.0071`** Val Macro-F1 and **`+0.0202`** Val Accuracy (`BiGRU` leads Neutral F1: `0.4321` vs `0.4254`) |
+| Scope / Designation | Model | Phase | Val Macro-F1 | Val Accuracy | Final Test Macro-F1 | Final Test Accuracy |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| **Final Selected / Best Traditional ML** | **Linear SVM (`linear_svc__tuned`)** | Phase 05 | **0.7117** | **0.8818** | **0.7105** (`n=85,268`) | **0.8784** |
+| **Best Deep Learning** (`full_dataset`) | **Bidirectional GRU (`bigru`)** | Phase 06 | **0.7046** | **0.8616** | `0.7013` (`n=85,268`) | `0.8564` |
+| **Best Transformer** (`controlled_sample` `50K/10K/10K`) | **DistilBERT Baseline (`p07_distilbert_baseline`)** | Phase 07 | **0.6995** | **0.8877** | `0.7148` (`n=10,000`) | `0.8944` |
+| **Best Fine-Tuned Transformer** (`50K/10K/10K`) | **DistilBERT Full Cosine Weighted (`p08_exp3`)** | Phase 08 | `0.6892` | `0.8350` | `0.6971` (`n=10,000`) | `0.8381` |
 
-See [`reports/current_model_comparison.md`](reports/current_model_comparison.md) and [`reports/metrics/current_best_model_summary.json`](reports/metrics/current_best_model_summary.json) for the full comparison table, per-class metrics, non-equivalent controlled runs (e.g., 30K CPU BiGRU), and missing-artifact notes.
+- **Final Academic Report:** [`reports/final_project_report.md`](reports/final_project_report.md)
+- **Final Model Manifest:** [`reports/metrics/final_model_manifest.json`](reports/metrics/final_model_manifest.json)
+- **Unified Master Showcase Notebook:** [`notebooks/master_project_showcase.ipynb`](notebooks/master_project_showcase.ipynb)
+- **Cross-Phase Docs:** [`docs/phase05_traditional_ml.md`](docs/phase05_traditional_ml.md) · [`docs/phase06_deep_learning.md`](docs/phase06_deep_learning.md) · [`docs/phase07_distilbert_baseline.md`](docs/phase07_distilbert_baseline.md) · [`docs/phase08_transformer_finetuning.md`](docs/phase08_transformer_finetuning.md) · [`docs/phase09_error_analysis.md`](docs/phase09_error_analysis.md) · [`docs/phase10_final_evaluation.md`](docs/phase10_final_evaluation.md)
+
+### Load Final Selected Model for Inference
+
+```python
+from src.pipeline.inference import UnifiedSentimentPredictor
+
+predictor = UnifiedSentimentPredictor.from_final_manifest(
+    manifest_path="reports/metrics/final_model_manifest.json"
+)
+result = predictor.predict([
+    "Delicious fresh coffee, rich flavor and fast delivery!",
+    "Terrible stale taste and broken lid. Complete waste of money.",
+    "It is okay, average flavor for the price, nothing special.",
+])
+print(result["records"])  # LinearSVC outputs decision margins (not probabilities)
+```
 
 ## Quickstart
 

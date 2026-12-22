@@ -1,0 +1,163 @@
+{
+  "phase": "Phase 10 \u2014 Final Selected Sentiment Model Manifest",
+  "generated_at_utc": "2026-12-22T01:42:33.744524+00:00",
+  "selected_model_id": "linear_svc__tuned",
+  "selected_model_name": "Linear SVM (LinearSVC) (tuned)",
+  "selected_model_family": "traditional_ml",
+  "selected_from_phase": "Phase 05",
+  "data_scope": "full_dataset",
+  "class_labels": [
+    0,
+    1,
+    2
+  ],
+  "class_names": {
+    "0": "Negative",
+    "1": "Neutral",
+    "2": "Positive"
+  },
+  "selection_rationale": {
+    "primary_metric": "val_f1_macro",
+    "test_metrics_used_in_selection": false,
+    "non_equivalent_scopes_detected": true,
+    "scopes_present": [
+      "controlled_sample",
+      "full_dataset"
+    ],
+    "scope_policy_note": "Selected from full_dataset-validated candidates (85,268 validation reviews) so deployment generalization is backed by the complete authoritative distribution; controlled_sample leaders are reported separately without mixing non-equivalent split sizes.",
+    "selected_model_id": "linear_svc__tuned",
+    "selected_model_name": "Linear SVM (LinearSVC) (tuned)",
+    "selected_model_family": "traditional_ml",
+    "selected_data_scope": "full_dataset",
+    "selected_val_f1_macro": 0.71173,
+    "leaders_by_scope": {
+      "controlled_sample": {
+        "model_id": "p07_distilbert_baseline",
+        "model_name": "DistilBERT Baseline (Full Fine-Tuning, Linear LR)",
+        "model_family": "transformer",
+        "val_samples": 10000,
+        "val_f1_macro": 0.699485,
+        "val_accuracy": 0.8877
+      },
+      "full_dataset": {
+        "model_id": "linear_svc__tuned",
+        "model_name": "Linear SVM (LinearSVC) (tuned)",
+        "model_family": "traditional_ml",
+        "val_samples": 85268,
+        "val_f1_macro": 0.71173,
+        "val_accuracy": 0.881761
+      }
+    }
+  },
+  "validation_metrics": {
+    "val_samples": 85268,
+    "f1_macro": 0.71173,
+    "f1_weighted": 0.880946,
+    "accuracy": 0.881761
+  },
+  "final_test_metrics": {
+    "n_samples": 85268,
+    "accuracy": 0.878395,
+    "precision_macro": 0.708151,
+    "recall_macro": 0.713066,
+    "f1_macro": 0.710528,
+    "f1_weighted": 0.878587,
+    "precision_weighted": 0.878854,
+    "recall_weighted": 0.878395,
+    "labels": [
+      0,
+      1,
+      2
+    ],
+    "class_names": {
+      "0": "Negative",
+      "1": "Neutral",
+      "2": "Positive"
+    },
+    "per_class": {
+      "Negative": {
+        "class_id": 0,
+        "precision": 0.74501,
+        "recall": 0.7705,
+        "f1_score": 0.757541,
+        "support": 12305
+      },
+      "Neutral": {
+        "class_id": 1,
+        "precision": 0.433011,
+        "recall": 0.426986,
+        "f1_score": 0.429977,
+        "support": 6396
+      },
+      "Positive": {
+        "class_id": 2,
+        "precision": 0.946433,
+        "recall": 0.941713,
+        "f1_score": 0.944067,
+        "support": 66567
+      }
+    },
+    "confusion_matrix": [
+      [
+        9481,
+        1374,
+        1450
+      ],
+      [
+        1567,
+        2731,
+        2098
+      ],
+      [
+        1678,
+        2202,
+        62687
+      ]
+    ],
+    "classification_report_dict": {
+      "Negative": {
+        "precision": 0.745010215307245,
+        "recall": 0.7704997968305567,
+        "f1-score": 0.7575406495945028,
+        "support": 12305.0
+      },
+      "Neutral": {
+        "precision": 0.4330109402251467,
+        "recall": 0.42698561601000623,
+        "f1-score": 0.4299771707470676,
+        "support": 6396.0
+      },
+      "Positive": {
+        "precision": 0.9464331546765306,
+        "recall": 0.9417128607267865,
+        "f1-score": 0.944067107423081,
+        "support": 66567.0
+      },
+      "accuracy": 0.8783951775578177,
+      "macro avg": {
+        "precision": 0.7081514367363074,
+        "recall": 0.7130660911891166,
+        "f1-score": 0.7105283092548839,
+        "support": 85268.0
+      },
+      "weighted avg": {
+        "precision": 0.8788537843081613,
+        "recall": 0.8783951775578177,
+        "f1-score": 0.8785873577097014,
+        "support": 85268.0
+      }
+    },
+    "predict_time_sec": 0.085382
+  },
+  "artifact_references": {
+    "model_path": "reports/models/best_traditional_ml_model.joblib",
+    "vectorizer_path": "DataSet/processed/phase04/tfidf_vectorizer.joblib",
+    "metadata_path": "reports/models/best_model_metadata.json",
+    "data_config_path": "configs/data_config.yaml"
+  },
+  "environment": {
+    "python_version": "3.13.18",
+    "numpy_version": "2.4.6",
+    "pandas_version": "2.2.3"
+  }
+}

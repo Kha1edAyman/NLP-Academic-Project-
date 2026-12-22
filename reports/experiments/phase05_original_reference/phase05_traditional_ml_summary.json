@@ -1,0 +1,1452 @@
+{
+  "phase": "Phase 05 \u2014 Traditional Machine Learning",
+  "generated_at_utc": "2026-12-20T12:45:14.507959+00:00",
+  "test_set_touched": false,
+  "fitted_on": "train_only",
+  "evaluated_on": "validation_only",
+  "data_validation": {
+    "is_valid": true,
+    "status": "PASSED",
+    "warnings": [],
+    "vocabulary_size": 100000,
+    "expected_classes": [
+      0,
+      1,
+      2
+    ],
+    "class_names": {
+      "0": "Negative",
+      "1": "Neutral",
+      "2": "Positive"
+    },
+    "splits": {
+      "train": {
+        "shape": [
+          397918,
+          100000
+        ],
+        "format": "csr",
+        "dtype": "float32",
+        "nnz": 45482614,
+        "sparsity_pct": 99.885699,
+        "memory_mb": 348.5227,
+        "label_dtype": "int64",
+        "class_counts": {
+          "Negative": 57426,
+          "Neutral": 29848,
+          "Positive": 310644
+        },
+        "class_percentages": {
+          "Negative": 14.4316,
+          "Neutral": 7.501,
+          "Positive": 78.0673
+        },
+        "imbalance_ratio": 10.4075
+      },
+      "val": {
+        "shape": [
+          85268,
+          100000
+        ],
+        "format": "csr",
+        "dtype": "float32",
+        "nnz": 9603069,
+        "sparsity_pct": 99.887378,
+        "memory_mb": 73.5909,
+        "label_dtype": "int64",
+        "class_counts": {
+          "Negative": 12306,
+          "Neutral": 6396,
+          "Positive": 66566
+        },
+        "class_percentages": {
+          "Negative": 14.4321,
+          "Neutral": 7.5011,
+          "Positive": 78.0668
+        },
+        "imbalance_ratio": 10.4074
+      },
+      "test": {
+        "shape": [
+          85268,
+          100000
+        ],
+        "format": "csr",
+        "dtype": "float32",
+        "nnz": 9620537,
+        "sparsity_pct": 99.887173,
+        "memory_mb": 73.7241,
+        "label_dtype": "int64",
+        "class_counts": {
+          "Negative": 12305,
+          "Neutral": 6396,
+          "Positive": 66567
+        },
+        "class_percentages": {
+          "Negative": 14.431,
+          "Neutral": 7.5011,
+          "Positive": 78.068
+        },
+        "imbalance_ratio": 10.4076
+      }
+    },
+    "total_sparse_memory_mb": 495.8377
+  },
+  "selection": {
+    "selected_run_id": "linear_svc__tuned",
+    "selected_model_key": "linear_svc",
+    "selected_model_name": "Linear SVM (LinearSVC)",
+    "selected_stage": "tuned",
+    "selected_estimator_class": "LinearSVC",
+    "selected_params": {
+      "C": 0.1,
+      "class_weight": "balanced",
+      "max_iter": 2000,
+      "dual": "auto",
+      "random_state": 42
+    },
+    "primary_metric": "f1_macro",
+    "selected_primary_score": 0.711856,
+    "selection_criteria": [
+      "Maximize validation f1_macro (primary)",
+      "Tie-breaker 1: Maximize validation f1_weighted",
+      "Tie-breaker 2: Maximize validation accuracy",
+      "Tie-breaker 3: Deterministic model_key ordering",
+      "Tie-breaker 4: Canonical hyperparameter ordering",
+      "Tie-breaker 5: Deterministic run_id ordering"
+    ],
+    "ties_detected": false,
+    "tied_run_ids": [
+      "linear_svc__tuned"
+    ],
+    "baseline_primary_score": 0.292275,
+    "gain_over_baseline": 0.419581,
+    "beats_baseline": true,
+    "selection_reason": "Selected 'Linear SVM (LinearSVC)' (linear_svc__tuned) with validation f1_macro=0.7119, f1_weighted=0.8810, accuracy=0.8818, train_time=23.673s. Outperforms DummyClassifier baseline (f1_macro=0.2923) by +0.4196 on the validation split.",
+    "ranked_run_ids": [
+      "linear_svc__tuned",
+      "logistic_regression__tuned",
+      "logistic_regression__default",
+      "linear_svc__default",
+      "complement_nb__tuned",
+      "multinomial_nb__tuned",
+      "complement_nb__default",
+      "multinomial_nb__default"
+    ],
+    "selected_on_split": "validation",
+    "test_set_used_for_selection": false
+  },
+  "validation_error_analysis": {
+    "total_samples": 85268,
+    "total_correct": 75191,
+    "total_errors": 10077,
+    "overall_error_rate_pct": 11.818,
+    "per_class_errors": {
+      "Negative": {
+        "support": 12306,
+        "correct": 9554,
+        "misclassified": 2752,
+        "error_rate_pct": 22.3631
+      },
+      "Neutral": {
+        "support": 6396,
+        "correct": 2635,
+        "misclassified": 3761,
+        "error_rate_pct": 58.8024
+      },
+      "Positive": {
+        "support": 66566,
+        "correct": 63002,
+        "misclassified": 3564,
+        "error_rate_pct": 5.3541
+      }
+    },
+    "top_confusion_pairs": [
+      {
+        "true_class": "Neutral",
+        "predicted_class": "Positive",
+        "count": 2139,
+        "pct_of_all_errors": 21.2266,
+        "pct_of_true_class": 33.4428
+      },
+      {
+        "true_class": "Positive",
+        "predicted_class": "Neutral",
+        "count": 2015,
+        "pct_of_all_errors": 19.996,
+        "pct_of_true_class": 3.0271
+      },
+      {
+        "true_class": "Neutral",
+        "predicted_class": "Negative",
+        "count": 1622,
+        "pct_of_all_errors": 16.0961,
+        "pct_of_true_class": 25.3596
+      },
+      {
+        "true_class": "Positive",
+        "predicted_class": "Negative",
+        "count": 1549,
+        "pct_of_all_errors": 15.3716,
+        "pct_of_true_class": 2.327
+      },
+      {
+        "true_class": "Negative",
+        "predicted_class": "Positive",
+        "count": 1418,
+        "pct_of_all_errors": 14.0716,
+        "pct_of_true_class": 11.5228
+      },
+      {
+        "true_class": "Negative",
+        "predicted_class": "Neutral",
+        "count": 1334,
+        "pct_of_all_errors": 13.2381,
+        "pct_of_true_class": 10.8402
+      }
+    ]
+  },
+  "evaluated_models": [
+    {
+      "run_id": "dummy_most_frequent__baseline",
+      "model_key": "dummy_most_frequent",
+      "display_name": "Baseline (Dummy Most Frequent)",
+      "stage": "baseline",
+      "estimator_class": "DummyClassifier",
+      "params": {
+        "strategy": "most_frequent",
+        "random_state": 42
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.780668,
+        "precision_macro": 0.260223,
+        "recall_macro": 0.333333,
+        "f1_macro": 0.292275,
+        "f1_weighted": 0.68451,
+        "precision_weighted": 0.609443,
+        "recall_weighted": 0.780668,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.780668,
+            "recall": 1.0,
+            "f1_score": 0.876826,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            12306
+          ],
+          [
+            0,
+            0,
+            6396
+          ],
+          [
+            0,
+            0,
+            66566
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.7806680114462635,
+            "recall": 1.0,
+            "f1-score": 0.8768260073501324,
+            "support": 66566.0
+          },
+          "accuracy": 0.7806680114462635,
+          "macro avg": {
+            "precision": 0.26022267048208786,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.29227533578337744,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.6094425440954635,
+            "recall": 0.7806680114462635,
+            "f1-score": 0.6845100155423947,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.000393
+      },
+      "train_time_sec": 0.0356,
+      "predict_time_sec": 0.000393,
+      "converged": true,
+      "warnings": [],
+      "n_iter": null,
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    },
+    {
+      "run_id": "multinomial_nb__default",
+      "model_key": "multinomial_nb",
+      "display_name": "Multinomial Naive Bayes",
+      "stage": "default",
+      "estimator_class": "MultinomialNB",
+      "params": {
+        "alpha": 1.0,
+        "fit_prior": true
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.852559,
+        "precision_macro": 0.712418,
+        "recall_macro": 0.526769,
+        "f1_macro": 0.549507,
+        "f1_weighted": 0.817896,
+        "precision_weighted": 0.823587,
+        "recall_weighted": 0.852559,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.790909,
+            "recall": 0.551438,
+            "f1_score": 0.649813,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.484099,
+            "recall": 0.042839,
+            "f1_score": 0.078713,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.862247,
+            "recall": 0.986029,
+            "f1_score": 0.919993,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            6786,
+            158,
+            5362
+          ],
+          [
+            998,
+            274,
+            5124
+          ],
+          [
+            796,
+            134,
+            65636
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.7909090909090909,
+            "recall": 0.5514383227693808,
+            "f1-score": 0.649813272048262,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.4840989399293286,
+            "recall": 0.04283927454659162,
+            "f1-score": 0.07871301350186728,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.8622474448910958,
+            "recall": 0.9860289036445032,
+            "f1-score": 0.9199932720340883,
+            "support": 66566.0
+          },
+          "accuracy": 0.852558990477084,
+          "macro avg": {
+            "precision": 0.7124184919098385,
+            "recall": 0.5267688336534918,
+            "f1-score": 0.5495065191947393,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8235866621609038,
+            "recall": 0.852558990477084,
+            "f1-score": 0.8178956080405894,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.041944
+      },
+      "train_time_sec": 0.227901,
+      "predict_time_sec": 0.041944,
+      "converged": true,
+      "warnings": [],
+      "n_iter": null,
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    },
+    {
+      "run_id": "multinomial_nb__tuned",
+      "model_key": "multinomial_nb",
+      "display_name": "Multinomial Naive Bayes",
+      "stage": "tuned",
+      "estimator_class": "MultinomialNB",
+      "params": {
+        "alpha": 1.0,
+        "fit_prior": false
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.828283,
+        "precision_macro": 0.631315,
+        "recall_macro": 0.701542,
+        "f1_macro": 0.658447,
+        "f1_weighted": 0.841717,
+        "precision_weighted": 0.862856,
+        "recall_weighted": 0.828283,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.631514,
+            "recall": 0.788802,
+            "f1_score": 0.701449,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.303014,
+            "recall": 0.443246,
+            "f1_score": 0.359954,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.959416,
+            "recall": 0.872578,
+            "f1_score": 0.913939,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            9707,
+            1713,
+            886
+          ],
+          [
+            1990,
+            2835,
+            1571
+          ],
+          [
+            3674,
+            4808,
+            58084
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.6315138897924664,
+            "recall": 0.7888022103039168,
+            "f1-score": 0.7014488564512049,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.303014108593416,
+            "recall": 0.4432457786116323,
+            "f1-score": 0.3599542915185373,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9594159330040799,
+            "recall": 0.8725775921641679,
+            "f1-score": 0.9139386501136837,
+            "support": 66566.0
+          },
+          "accuracy": 0.8282825913590093,
+          "macro avg": {
+            "precision": 0.631314643796654,
+            "recall": 0.7015418603599057,
+            "f1-score": 0.6584472660278086,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8628555749249328,
+            "recall": 0.8282825913590093,
+            "f1-score": 0.8417171442922147,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.037059
+      },
+      "train_time_sec": 0.116609,
+      "predict_time_sec": 0.037059,
+      "converged": true,
+      "warnings": [],
+      "n_iter": null,
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    },
+    {
+      "run_id": "complement_nb__default",
+      "model_key": "complement_nb",
+      "display_name": "Complement Naive Bayes",
+      "stage": "default",
+      "estimator_class": "ComplementNB",
+      "params": {
+        "alpha": 1.0,
+        "norm": false
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.846249,
+        "precision_macro": 0.641521,
+        "recall_macro": 0.662174,
+        "f1_macro": 0.629638,
+        "f1_weighted": 0.843569,
+        "precision_weighted": 0.856568,
+        "recall_weighted": 0.846249,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.567728,
+            "recall": 0.879733,
+            "f1_score": 0.690104,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.40332,
+            "recall": 0.205128,
+            "f1_score": 0.271945,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.953516,
+            "recall": 0.901662,
+            "f1_score": 0.926864,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            10826,
+            514,
+            966
+          ],
+          [
+            3124,
+            1312,
+            1960
+          ],
+          [
+            5119,
+            1427,
+            60020
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.5677277256279826,
+            "recall": 0.8797334633512108,
+            "f1-score": 0.6901035856573705,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.40332001229634185,
+            "recall": 0.20512820512820512,
+            "f1-score": 0.2719452793035548,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9535157118800242,
+            "recall": 0.9016615088784063,
+            "f1-score": 0.9268639199456421,
+            "support": 66566.0
+          },
+          "accuracy": 0.846249472252193,
+          "macro avg": {
+            "precision": 0.6415211499347828,
+            "recall": 0.6621743924526075,
+            "f1-score": 0.6296375949688559,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8565677518791462,
+            "recall": 0.846249472252193,
+            "f1-score": 0.8435685183964294,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.035444
+      },
+      "train_time_sec": 0.122359,
+      "predict_time_sec": 0.035444,
+      "converged": true,
+      "warnings": [],
+      "n_iter": null,
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    },
+    {
+      "run_id": "complement_nb__tuned",
+      "model_key": "complement_nb",
+      "display_name": "Complement Naive Bayes",
+      "stage": "tuned",
+      "estimator_class": "ComplementNB",
+      "params": {
+        "alpha": 0.5,
+        "norm": true
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.845874,
+        "precision_macro": 0.643266,
+        "recall_macro": 0.696088,
+        "f1_macro": 0.664967,
+        "f1_weighted": 0.852169,
+        "precision_weighted": 0.863744,
+        "recall_weighted": 0.845874,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.634072,
+            "recall": 0.825695,
+            "f1_score": 0.717306,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.339113,
+            "recall": 0.366948,
+            "f1_score": 0.352482,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.956612,
+            "recall": 0.895622,
+            "f1_score": 0.925113,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            10161,
+            1225,
+            920
+          ],
+          [
+            2265,
+            2347,
+            1784
+          ],
+          [
+            3599,
+            3349,
+            59618
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.6340717628705148,
+            "recall": 0.825694783032667,
+            "f1-score": 0.7173061310931489,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.3391128449646005,
+            "recall": 0.36694809255784866,
+            "f1-score": 0.3524817901929864,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9566124322069254,
+            "recall": 0.895622389808611,
+            "f1-score": 0.9251132766432872,
+            "support": 66566.0
+          },
+          "accuracy": 0.8458741849228315,
+          "macro avg": {
+            "precision": 0.6432656800140135,
+            "recall": 0.6960884217997089,
+            "f1-score": 0.6649670659764741,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8637439136905326,
+            "recall": 0.8458741849228315,
+            "f1-score": 0.8521688459016711,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.036047
+      },
+      "train_time_sec": 0.116244,
+      "predict_time_sec": 0.036047,
+      "converged": true,
+      "warnings": [],
+      "n_iter": null,
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    },
+    {
+      "run_id": "logistic_regression__default",
+      "model_key": "logistic_regression",
+      "display_name": "Logistic Regression",
+      "stage": "default",
+      "estimator_class": "LogisticRegression",
+      "params": {
+        "C": 1.0,
+        "solver": "saga",
+        "max_iter": 200,
+        "tol": 0.001,
+        "class_weight": null,
+        "random_state": 42
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.886804,
+        "precision_macro": 0.749198,
+        "recall_macro": 0.65335,
+        "f1_macro": 0.682566,
+        "f1_weighted": 0.873665,
+        "precision_weighted": 0.870376,
+        "recall_weighted": 0.886804,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.787414,
+            "recall": 0.734113,
+            "f1_score": 0.75983,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.543013,
+            "recall": 0.249687,
+            "f1_score": 0.34208,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.917168,
+            "recall": 0.976249,
+            "f1_score": 0.945787,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            9034,
+            692,
+            2580
+          ],
+          [
+            1510,
+            1597,
+            3289
+          ],
+          [
+            929,
+            652,
+            64985
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.7874139283535256,
+            "recall": 0.7341134405980823,
+            "f1-score": 0.7598301021910089,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.5430125807548453,
+            "recall": 0.24968730456535335,
+            "f1-score": 0.34207989718324944,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9171676969543003,
+            "recall": 0.9762491361956555,
+            "f1-score": 0.945786639499345,
+            "support": 66566.0
+          },
+          "accuracy": 0.8868039592813247,
+          "macro avg": {
+            "precision": 0.7491980686875571,
+            "recall": 0.6533499604530304,
+            "f1-score": 0.682565546291201,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.870375864149346,
+            "recall": 0.8868039592813247,
+            "f1-score": 0.8736647476762679,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.033991
+      },
+      "train_time_sec": 8.24876,
+      "predict_time_sec": 0.033991,
+      "converged": true,
+      "warnings": [],
+      "n_iter": [
+        17
+      ],
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    },
+    {
+      "run_id": "logistic_regression__tuned",
+      "model_key": "logistic_regression",
+      "display_name": "Logistic Regression",
+      "stage": "tuned",
+      "estimator_class": "LogisticRegression",
+      "params": {
+        "C": 2.0,
+        "solver": "saga",
+        "max_iter": 200,
+        "tol": 0.001,
+        "class_weight": null,
+        "random_state": 42
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.887039,
+        "precision_macro": 0.742046,
+        "recall_macro": 0.662907,
+        "f1_macro": 0.689222,
+        "f1_weighted": 0.87587,
+        "precision_weighted": 0.871712,
+        "recall_weighted": 0.887039,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.783571,
+            "recall": 0.742565,
+            "f1_score": 0.762517,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.520846,
+            "recall": 0.273452,
+            "f1_score": 0.358622,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.92172,
+            "recall": 0.972704,
+            "f1_score": 0.946526,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            9138,
+            796,
+            2372
+          ],
+          [
+            1520,
+            1749,
+            3127
+          ],
+          [
+            1004,
+            813,
+            64749
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.783570571085577,
+            "recall": 0.7425646026328621,
+            "f1-score": 0.7625166889185581,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.5208457415128053,
+            "recall": 0.27345215759849906,
+            "f1-score": 0.35862210375230674,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9217201913221729,
+            "recall": 0.972703782711895,
+            "f1-score": 0.9465259403277443,
+            "support": 66566.0
+          },
+          "accuracy": 0.8870385138621757,
+          "macro avg": {
+            "precision": 0.7420455013068518,
+            "recall": 0.662906847647752,
+            "f1-score": 0.6892215776662031,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8717124251307262,
+            "recall": 0.8870385138621757,
+            "f1-score": 0.8758704683267832,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.037197
+      },
+      "train_time_sec": 8.680555,
+      "predict_time_sec": 0.037197,
+      "converged": true,
+      "warnings": [],
+      "n_iter": [
+        17
+      ],
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    },
+    {
+      "run_id": "linear_svc__default",
+      "model_key": "linear_svc",
+      "display_name": "Linear SVM (LinearSVC)",
+      "stage": "default",
+      "estimator_class": "LinearSVC",
+      "params": {
+        "C": 1.0,
+        "class_weight": null,
+        "max_iter": 2000,
+        "dual": "auto",
+        "random_state": 42
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.881972,
+        "precision_macro": 0.719821,
+        "recall_macro": 0.654865,
+        "f1_macro": 0.6755,
+        "f1_weighted": 0.870864,
+        "precision_weighted": 0.865846,
+        "recall_weighted": 0.881972,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.756763,
+            "recall": 0.743296,
+            "f1_score": 0.749969,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.479574,
+            "recall": 0.253283,
+            "f1_score": 0.331492,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.923127,
+            "recall": 0.968017,
+            "f1_score": 0.945039,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            9147,
+            875,
+            2284
+          ],
+          [
+            1694,
+            1620,
+            3082
+          ],
+          [
+            1246,
+            883,
+            64437
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.7567634648796228,
+            "recall": 0.7432959531935641,
+            "f1-score": 0.7499692534743574,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.47957371225577267,
+            "recall": 0.25328330206378985,
+            "f1-score": 0.3314917127071823,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9231265131871123,
+            "recall": 0.9680167052248896,
+            "f1-score": 0.9450388284727468,
+            "support": 66566.0
+          },
+          "accuracy": 0.881972134915795,
+          "macro avg": {
+            "precision": 0.7198212301075025,
+            "recall": 0.6548653201607478,
+            "f1-score": 0.6754999315514288,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8658456178074996,
+            "recall": 0.881972134915795,
+            "f1-score": 0.870863598112392,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.048075
+      },
+      "train_time_sec": 39.641926,
+      "predict_time_sec": 0.048075,
+      "converged": true,
+      "warnings": [],
+      "n_iter": 23,
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    },
+    {
+      "run_id": "linear_svc__tuned",
+      "model_key": "linear_svc",
+      "display_name": "Linear SVM (LinearSVC)",
+      "stage": "tuned",
+      "estimator_class": "LinearSVC",
+      "params": {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "max_iter": 2000,
+        "dual": "auto",
+        "random_state": 42
+      },
+      "val_metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.88182,
+        "precision_macro": 0.712568,
+        "recall_macro": 0.711602,
+        "f1_macro": 0.711856,
+        "f1_weighted": 0.881011,
+        "precision_weighted": 0.880336,
+        "recall_weighted": 0.88182,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.750806,
+            "recall": 0.776369,
+            "f1_score": 0.763373,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.440341,
+            "recall": 0.411976,
+            "f1_score": 0.425687,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.946559,
+            "recall": 0.946459,
+            "f1_score": 0.946509,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            9554,
+            1334,
+            1418
+          ],
+          [
+            1622,
+            2635,
+            2139
+          ],
+          [
+            1549,
+            2015,
+            63002
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.7508055009823182,
+            "recall": 0.7763692507719812,
+            "f1-score": 0.7633734169629659,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.4403409090909091,
+            "recall": 0.41197623514696685,
+            "f1-score": 0.425686591276252,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9465586922880452,
+            "recall": 0.9464591533215155,
+            "f1-score": 0.9465089201877934,
+            "support": 66566.0
+          },
+          "accuracy": 0.8818196744382418,
+          "macro avg": {
+            "precision": 0.7125683674537576,
+            "recall": 0.7116015464134878,
+            "f1-score": 0.7118563094756705,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8803356342412145,
+            "recall": 0.8818196744382418,
+            "f1-score": 0.8810113698945657,
+            "support": 85268.0
+          }
+        },
+        "predict_time_sec": 0.049941
+      },
+      "train_time_sec": 23.673438,
+      "predict_time_sec": 0.049941,
+      "converged": true,
+      "warnings": [],
+      "n_iter": 14,
+      "fitted_on": "train_only",
+      "cv_mean_score": null
+    }
+  ],
+  "tuning_overview": {
+    "multinomial_nb": {
+      "total_candidates": 8,
+      "total_search_time_sec": 1.6538,
+      "default_primary_score": 0.549507,
+      "best_primary_score": 0.658447,
+      "delta_vs_default": 0.10894000000000004,
+      "improved_over_default": true,
+      "best_params": {
+        "alpha": 1.0,
+        "fit_prior": false
+      }
+    },
+    "complement_nb": {
+      "total_candidates": 8,
+      "total_search_time_sec": 1.5744,
+      "default_primary_score": 0.629638,
+      "best_primary_score": 0.664967,
+      "delta_vs_default": 0.035328999999999944,
+      "improved_over_default": true,
+      "best_params": {
+        "alpha": 0.5,
+        "norm": true
+      }
+    },
+    "logistic_regression": {
+      "total_candidates": 6,
+      "total_search_time_sec": 321.6819,
+      "default_primary_score": 0.682566,
+      "best_primary_score": 0.689222,
+      "delta_vs_default": 0.006655999999999995,
+      "improved_over_default": true,
+      "best_params": {
+        "C": 2.0,
+        "solver": "saga",
+        "max_iter": 200,
+        "tol": 0.001,
+        "class_weight": null,
+        "random_state": 42
+      }
+    },
+    "linear_svc": {
+      "total_candidates": 8,
+      "total_search_time_sec": 403.0326,
+      "default_primary_score": 0.6755,
+      "best_primary_score": 0.711856,
+      "delta_vs_default": 0.036356000000000055,
+      "improved_over_default": true,
+      "best_params": {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "max_iter": 2000,
+        "dual": "auto",
+        "random_state": 42
+      }
+    }
+  },
+  "runtime_and_memory": {
+    "total_pipeline_time_sec": 778.0105,
+    "rss_start_mb": 241.75,
+    "rss_after_load_mb": 835.7,
+    "rss_after_tuning_mb": 341.06,
+    "rss_end_mb": 343.84,
+    "peak_observed_rss_mb": 835.7
+  },
+  "config": {
+    "random_seed": 42,
+    "data": {
+      "data_config_path": "configs/data_config.yaml",
+      "expected_classes": [
+        0,
+        1,
+        2
+      ],
+      "class_names": {
+        "0": "Negative",
+        "1": "Neutral",
+        "2": "Positive"
+      }
+    },
+    "training": {
+      "primary_metric": "f1_macro",
+      "tie_breaker_metrics": [
+        "f1_weighted",
+        "accuracy",
+        "neg_train_time"
+      ],
+      "search_strategy": "validation",
+      "cv_folds": 3,
+      "n_jobs": 1,
+      "max_search_candidates_per_model": 12,
+      "refit_on_train_val": false
+    },
+    "baseline": {
+      "enabled": true,
+      "model_key": "dummy_most_frequent",
+      "display_name": "Baseline (Dummy Most Frequent)",
+      "strategy": "most_frequent"
+    },
+    "models": {
+      "multinomial_nb": {
+        "model_key": "multinomial_nb",
+        "display_name": "Multinomial Naive Bayes",
+        "enabled": true,
+        "default_params": {
+          "alpha": 1.0,
+          "fit_prior": true
+        },
+        "tune": true,
+        "param_grid": {
+          "alpha": [
+            0.1,
+            0.5,
+            1.0,
+            2.0
+          ],
+          "fit_prior": [
+            true,
+            false
+          ]
+        }
+      },
+      "complement_nb": {
+        "model_key": "complement_nb",
+        "display_name": "Complement Naive Bayes",
+        "enabled": true,
+        "default_params": {
+          "alpha": 1.0,
+          "norm": false
+        },
+        "tune": true,
+        "param_grid": {
+          "alpha": [
+            0.1,
+            0.5,
+            1.0,
+            2.0
+          ],
+          "norm": [
+            false,
+            true
+          ]
+        }
+      },
+      "logistic_regression": {
+        "model_key": "logistic_regression",
+        "display_name": "Logistic Regression",
+        "enabled": true,
+        "default_params": {
+          "C": 1.0,
+          "solver": "saga",
+          "max_iter": 200,
+          "tol": 0.001,
+          "class_weight": null
+        },
+        "tune": true,
+        "param_grid": {
+          "C": [
+            0.5,
+            1.0,
+            2.0
+          ],
+          "class_weight": [
+            null,
+            "balanced"
+          ]
+        }
+      },
+      "linear_svc": {
+        "model_key": "linear_svc",
+        "display_name": "Linear SVM (LinearSVC)",
+        "enabled": true,
+        "default_params": {
+          "C": 1.0,
+          "class_weight": null,
+          "max_iter": 2000,
+          "dual": "auto"
+        },
+        "tune": true,
+        "param_grid": {
+          "C": [
+            0.1,
+            0.5,
+            1.0,
+            2.0
+          ],
+          "class_weight": [
+            null,
+            "balanced"
+          ]
+        }
+      }
+    },
+    "artifacts": {
+      "models_dir": "reports/models",
+      "best_model_filename": "best_traditional_ml_model.joblib",
+      "best_model_metadata_filename": "best_model_metadata.json",
+      "best_model_config_filename": "best_model_config.json",
+      "best_val_predictions_filename": "best_model_val_predictions.npy",
+      "save_all_trained_models": false,
+      "joblib_compress": 3
+    },
+    "reports": {
+      "metrics_dir": "reports/metrics",
+      "figures_dir": "reports/figures",
+      "comparison_csv_filename": "phase05_model_comparison.csv",
+      "summary_json_filename": "phase05_traditional_ml_summary.json",
+      "tuning_json_filename": "phase05_tuning_results.json",
+      "classification_reports_filename": "phase05_classification_reports.json",
+      "macro_f1_chart_filename": "05_macro_f1_comparison.png",
+      "training_time_chart_filename": "05_training_time_comparison.png",
+      "confusion_matrices_chart_filename": "05_validation_confusion_matrices.png",
+      "tuning_comparison_chart_filename": "05_hyperparameter_tuning_comparison.png"
+    }
+  }
+}

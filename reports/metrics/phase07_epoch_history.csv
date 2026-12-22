@@ -1,0 +1,3 @@
+epoch,train_loss,train_accuracy,val_loss,val_accuracy,val_f1_macro,val_f1_weighted,lr_end_of_epoch,epoch_time_sec
+1,0.378028,0.86118,0.301447,0.8849,0.674484,0.873673,1.595918367346939e-05,180.727
+2,0.228344,0.9139,0.308153,0.8877,0.699485,0.881041,0.0,193.5047

@@ -37,7 +37,8 @@
 | 15 | **Full Regression Test Suite** | — | `python3 -m unittest discover -s tests -v` → **`Ran 95 tests in 82.491s — OK`** (`0` failed, `0` skipped — Phase 04 disk compatibility test now executes and passes). |
 | 16 | **Create Living Session Report & Commit** | `b6677ed` | Created `reports/session_progress_report.md` to track every session step continuously going forward. |
 | 17 | **GitHub CLI Auth & Push to `origin/main`** | `768559e` | Authenticated GitHub CLI as `AhmedAminz` via device flow, configured `gh auth setup-git`, and pushed all session commits to `origin/main`. |
-| 18 | **Tune Phase 07–08 Config for Tesla T4 CUDA** | *(this commit)* | Benchmarked `distilbert-base-uncased` on T4 (`fp16` AMP, `bs=64`, `L=128`: `147.6 ms/step`, `2.59 GB` VRAM, worst-case full 398K epoch `15.3 min`). Tuned `configs/transformer_config.yaml` to `use_amp: true`, `batch_size: 64`, `eval_batch_size: 256`, and matched `50K / 10K / 10K` stratified splits across Phases 07 & 08 for high-signal apple-to-apple T4 training. |
+| 18 | **Tune Phase 07–08 Config for Tesla T4 CUDA** | `d8c3896` | Benchmarked `distilbert-base-uncased` on T4 (`fp16` AMP, `bs=64`, `L=128`: `147.6 ms/step`, `2.59 GB` VRAM, worst-case full 398K epoch `15.3 min`). Tuned `configs/transformer_config.yaml` to `use_amp: true`, `batch_size: 64`, `eval_batch_size: 256`, and matched `50K / 10K / 10K` stratified splits across Phases 07 & 08 for high-signal apple-to-apple T4 training. |
+| 19 | **Phase 07 DistilBERT Baseline (`run_phase07.py`)** | *(this commit)* | Trained unweighted `distilbert-base-uncased` (`50K/10K/10K`, `fp16` AMP, 2 epochs, `374.79s` train / `421.74s` total). Best epoch 2/2: `Val Macro-F1 = 0.6995`, `Val Acc = 0.8877`, `Neg 0.7579 / Neu 0.3895 / Pos 0.9510`. Held-out test (`10K`): `Test Macro-F1 = 0.7148`, `Test Acc = 0.8944`. Added `phase07_epoch_history.csv`, `docs/phase07_distilbert_baseline.md`, and saved local checkpoint (`257 MB`). |
 
 ---
 

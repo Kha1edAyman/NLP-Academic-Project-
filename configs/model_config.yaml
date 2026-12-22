@@ -65,7 +65,9 @@ phase05:
       tune: true
       param_grid:
         C: [0.5, 1.0, 2.0]
-        class_weight: [null, "balanced"]
+        # Omitted "balanced" on 2-vCPU Colab runtime: previously caused slow saga non-convergence (max_iter=200)
+        # while unweighted C=2.0 won LR tuning (see reports/experiments/phase05_original_reference/).
+        class_weight: [null]
 
     linear_svc:
       enabled: true

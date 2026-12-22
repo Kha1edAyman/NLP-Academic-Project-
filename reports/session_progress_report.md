@@ -9,10 +9,13 @@
 
 ## 1. Current Overall Status
 
-- **Phases 01–06:** Fully executed, regenerated, verified, and archived on this runtime.
-- **Phases 07–10 (Transformers, Error Analysis, Final Selection & Manifest):** **Untouched / pending** (per user instruction).
-- **Automated Test Suite:** **`95 / 95` passed** (`0` failed, `0` skipped; `82.491s` runtime).
-- **Current Provisional Best Model:** **`LinearSVC` (`linear_svc__tuned`)** — `Val Macro-F1 = 0.7117`, `Val Accuracy = 0.8818` *(archived original: `0.7119 / 0.8818`)*, ahead of Phase 06 **Best Deep Learning Model `BiGRU`** (`Val Macro-F1 = 0.7046`, `Val Accuracy = 0.8616`, `Test Macro-F1 = 0.7013`, `Test Accuracy = 0.8564`) by **`+0.0071` Val Macro-F1**. Selection remains provisional pending Phases 07–08.
+- **Phases 01–10:** **ALL COMPLETED**, executed, verified, documented, and archived on this runtime.
+- **Master Showcase Notebook:** [`notebooks/master_project_showcase.ipynb`](../notebooks/master_project_showcase.ipynb) executed end-to-end (`11/11` code cells, `0` errors, **`33` embedded PNG figures**, live final model inference).
+- **Automated Test Suite:** **`95 passed, 0 failed, 0 skipped`** (`pytest -q`, `85.78s`, `1` minor sklearn synthetic-split warning).
+- **Final Selected Model (`full_dataset`):** **`LinearSVC` (`linear_svc__tuned`)** — `Val Macro-F1 = 0.7117`, `Val Accuracy = 0.8818`, **`Final Test Macro-F1 = 0.7105`**, **`Final Test Accuracy = 0.8784`** (`n = 85,268`, evaluated once after selection froze).
+  - Best Deep Learning (`full_dataset`): **`BiGRU`** — `Val Macro-F1 = 0.7046`, `Test Macro-F1 = 0.7013` (**Neutral F1: `0.4321` val / `0.4317` test**; `ECE = 0.0272`).
+  - Best Transformer (`controlled_sample` `50K/10K/10K`): **`p07_distilbert_baseline`** — `Val Macro-F1 = 0.6995`, `Test Macro-F1 = 0.7148` (`Acc = 0.8944`).
+  - Best Fine-Tuned Transformer (`50K/10K/10K`): **`p08_exp3_full_cosine_weighted`** — `Val Macro-F1 = 0.6892`, **Neutral F1 `0.4079`**, `Test Macro-F1 = 0.6971`.
 
 ---
 
@@ -41,7 +44,8 @@
 | 19 | **Phase 07 DistilBERT Baseline (`run_phase07.py`)** | `4cb9d45` | Trained unweighted `distilbert-base-uncased` (`50K/10K/10K`, `fp16` AMP, 2 epochs, `374.79s` train / `421.74s` total). Best epoch 2/2: `Val Macro-F1 = 0.6995`, `Val Acc = 0.8877`, `Neg 0.7579 / Neu 0.3895 / Pos 0.9510`. Held-out test (`10K`): `Test Macro-F1 = 0.7148`, `Test Acc = 0.8944`. Added `phase07_epoch_history.csv`, `docs/phase07_distilbert_baseline.md`, and saved local checkpoint (`257 MB`). CLI smoke test passed (`Pos 0.9983 / Neg 0.9847 / Neu 0.7125`). |
 | 20 | **Phase 08 Transformer Fine-Tuning (`run_phase08.py`)** | *(committed)* | Trained 3 class-weighted cosine strategies on matched `50K/10K/10K` T4 `fp16` AMP split: `exp1_frozen_encoder` (`0.6169`), `exp2_partial_top2_weighted` (`0.6779`), `exp3_full_cosine_weighted` (`0.6892`, **Neu `0.4079`**, `Test 0.6971 / Acc 0.8381`). Smoke test passed (`Pos 0.9911 / Neu 0.9165`). |
 | 21 | **Phase 09 Comprehensive Error Analysis (`run_phase09.py`)** | *(committed)* | Analyzed all 4 families (`LinearSVC`, `BiGRU`, `P07`, `P08`) on aligned IDs (`10,000` shared). Confirmed `Neutral` hardest everywhere; class-weighting flips `Neu->Pos` to `Pos->Neu`; ECE `< 0.05` across all softmax models (`BiGRU 0.0272` best); `78.03%` unanimous, `75.14%` all-correct, `4.30%` all-wrong. Generated 5 figures + PII-free CSV. |
-| 22 | **Phase 10 Final Selection, Test Eval & Final Report (`evaluate_model.py`)** | *(this commit)* | Selected **`linear_svc__tuned`** strictly on `val_f1_macro` (`full_dataset` scope). Single final held-out test (`85,268`): **`Test Macro-F1 = 0.7105`, `Weighted-F1 = 0.8786`, `Acc = 0.8784`**. Reloaded `UnifiedSentimentPredictor` smoke test passed. Mirrored `final_model_manifest.json` to `reports/metrics/`. Wrote `docs/phase08–10_*.md`, `reports/final_project_report.md`, and updated `README.md`. |
+| 22 | **Phase 10 Final Selection, Test Eval & Final Report (`evaluate_model.py`)** | `000d228` | Selected **`linear_svc__tuned`** strictly on `val_f1_macro` (`full_dataset` scope). Single final held-out test (`85,268`): **`Test Macro-F1 = 0.7105`, `Weighted-F1 = 0.8786`, `Acc = 0.8784`**. Reloaded `UnifiedSentimentPredictor` smoke test passed. Mirrored `final_model_manifest.json` to `reports/metrics/`. Wrote `docs/phase08–10_*.md`, `reports/final_project_report.md`, and updated `README.md`. |
+| 23 | **Master Showcase Notebook & Final QA** | *(this commit)* | Built & executed `notebooks/master_project_showcase.ipynb` (`23` cells, `11/11` code cells executed, `0` errors, `0` missing figures, `33` embedded PNGs, `5.1 MB`, live `UnifiedSentimentPredictor` demo). Updated `current_best_model_summary.json` to `FINALIZED`. Final `pytest -q`: **`95 passed, 1 warning in 85.78s`**. |
 
 ---
 
@@ -77,11 +81,8 @@ Google Drive is **not mounted** (`/content/drive` is empty), so these regenerate
 
 ---
 
-## 5. Pending Next Phases (Untouched)
+## 5. Remaining Optional Improvements
 
-- **Phase 07 — DistilBERT Baseline** (`configs/transformer_config.yaml`, `scripts/run_phase07.py`, `notebooks/07_transformer_baseline.ipynb`).
-- **Phase 08 — Advanced Transformer Fine-Tuning** (`scripts/run_phase08.py`, `notebooks/08_transformers.ipynb`).
-- **Phase 09 — Comprehensive Error Analysis** (`scripts/run_phase09.py`, `notebooks/09_error_analysis.ipynb`).
-- **Phase 10 — Final Model Comparison, Manifest & Submission Package** (`scripts/evaluate_model.py`, `notebooks/10_final_model_comparison.ipynb`, `reports/final_project_report.md`, `final_model_manifest.json`).
-
-*Open tuning decisions before starting Phases 07–08:* sample size (`20K/5K/5K` vs. full dataset), `fp16` AMP on Tesla T4, and `final_model_manifest.json` path alignment (`reports/metrics/` vs. `reports/models/final_selected/`).
+All core project phases (01–10), reports, docs, manifest, and the executed master showcase notebook are **complete**:
+- **Optional future work:** Full `398K`-row Transformer fine-tuning (on an L4/A100 GPU) with moderated class weights or threshold tuning rather than raw inverse-frequency weights.
+- **Note on local artifacts:** Phases 07 & 08 checkpoints (`reports/models/phase07/checkpoint/` `257 MB`, `reports/models/phase08/checkpoint/` `257 MB`) are also gitignored and reside locally on this Colab runtime disk.

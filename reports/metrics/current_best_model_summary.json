@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1",
-  "selection_status": "PROVISIONAL_PENDING_PHASES_07_08_TRANSFORMERS",
+  "schema_version": "1.2",
+  "selection_status": "FINALIZED",
   "primary_selection_metric": "val_f1_macro",
   "test_used_for_selection": false,
   "data_scope": "full_dataset",
@@ -80,10 +80,13 @@
     "run_id": "linear_svc__tuned",
     "model_key": "linear_svc",
     "display_name": "Linear SVM (LinearSVC)",
-    "selection_status": "PROVISIONAL_PENDING_PHASES_07_08_TRANSFORMERS",
+    "selection_status": "FINALIZED",
     "val_f1_macro": 0.71173,
     "val_f1_weighted": 0.880946,
     "val_accuracy": 0.881761,
+    "final_test_f1_macro": 0.710528,
+    "final_test_weighted_f1": 0.878587,
+    "final_test_accuracy": 0.878395,
     "margin_over_best_deep_learning": {
       "val_f1_macro": 0.007128,
       "val_f1_weighted": 0.010225,
@@ -109,8 +112,9 @@
     "phase06_mps_baseline_dir": "reports/experiments/phase06_mps_baseline/"
   },
   "notes": [
-    "All local Phase 03, 04, 05, and 06 (T4 CUDA) artifacts are regenerated and present in this runtime.",
-    "Phase 06 BiGRU achieved the highest Neutral F1 (0.432121 val vs LinearSVC 0.425432).",
-    "Phases 07-10 remain untouched and unexecuted."
+    "All Phases 01-10 are completed, executed, verified, and documented.",
+    "Phase 10 selected linear_svc__tuned strictly on val_f1_macro within full_dataset scope (final held-out test Macro-F1=0.710528, acc=0.878395, n=85,268).",
+    "Phase 06 BiGRU achieved the highest Neutral F1 (0.432121 val / 0.431714 test) and best calibration (ECE=0.0272).",
+    "Phase 07-08 DistilBERT runs used matched 50K/10K/10K controlled_sample splits on Tesla T4 fp16 AMP (p07 winner: val=0.699485, test=0.714766; p08_exp3 winner: val=0.689232, Neutral=0.407850, test=0.697076)."
   ]
 }

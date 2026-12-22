@@ -58,6 +58,18 @@ result = predictor.predict([
 print(result["records"])  # LinearSVC outputs decision margins (not probabilities)
 ```
 
+### Restore Pre-Trained Checkpoints (GitHub Release)
+
+All trained checkpoints (`Phase 05 LinearSVC`, `Phase 06 BiGRU`, `Phase 07 DistilBERT baseline`, `Phase 08 DistilBERT fine-tuned`, `Phase 10 final_selected`) are published at [**`v1.0-checkpoints`**](https://github.com/Kha1edAyman/NLP-Academic-Project-/releases/tag/v1.0-checkpoints) (`487 MB`, SHA-256 `450126e9a6d95e367b3898c8f44dad1c8b94cd993bef01502696245ec416c677`):
+
+```bash
+gh release download v1.0-checkpoints -p 'nlp_checkpoints_v1.0.tar.gz*'
+sha256sum -c nlp_checkpoints_v1.0.tar.gz.sha256
+tar -xzf nlp_checkpoints_v1.0.tar.gz
+```
+
+*(Note: `DataSet/` regenerates in ~5 min via `python3 scripts/run_phase03.py && python3 scripts/run_phase04.py`.)*
+
 ## Quickstart
 
 ### 1. Create a Virtual Environment & Install Dependencies

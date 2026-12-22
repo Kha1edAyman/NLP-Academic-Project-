@@ -1,0 +1,409 @@
+{
+  "phase": "Phase 08 \u2014 Advanced Transformer Fine-Tuning",
+  "generated_at_utc": "2026-12-22T01:41:46.601701+00:00",
+  "data_scope": "controlled_sample",
+  "is_subsampled": true,
+  "primary_metric": "f1_macro",
+  "test_used_for_tuning_or_selection": false,
+  "data_validation": {
+    "status": "PASSED",
+    "data_source": "phase03_splits",
+    "text_column_used": "Text",
+    "is_subsampled": true,
+    "source_split_sizes": {
+      "train": 397918,
+      "val": 85268,
+      "test": 85268
+    },
+    "effective_split_sizes": {
+      "train": 50000,
+      "val": 10000,
+      "test": 10000
+    },
+    "source_split_validation": {
+      "status": "PASSED",
+      "splits": {
+        "train": {
+          "n_samples": 397918,
+          "class_counts": {
+            "0": 57426,
+            "1": 29848,
+            "2": 310644
+          },
+          "missing_text_count": 0
+        },
+        "val": {
+          "n_samples": 85268,
+          "class_counts": {
+            "0": 12306,
+            "1": 6396,
+            "2": 66566
+          },
+          "missing_text_count": 0
+        },
+        "test": {
+          "n_samples": 85268,
+          "class_counts": {
+            "0": 12305,
+            "1": 6396,
+            "2": 66567
+          },
+          "missing_text_count": 0
+        }
+      },
+      "id_overlaps": {
+        "train_val": 0,
+        "train_test": 0,
+        "val_test": 0
+      },
+      "group_overlaps": {
+        "train_val": 0,
+        "train_test": 0,
+        "val_test": 0
+      }
+    }
+  },
+  "selected_winner": {
+    "experiment_id": "p08_exp3_full_cosine_weighted",
+    "display_name": "DistilBERT Full Fine-Tuning (Cosine Schedule + Warmup + Grad Accum + Class Weights)",
+    "pretrained_model": "distilbert-base-uncased",
+    "strategy": "full_finetune",
+    "unfreeze_last_k_layers": 0,
+    "use_class_weights": true,
+    "lr_scheduler": "cosine",
+    "learning_rate": 2.5e-05,
+    "head_lr_multiplier": 2.0,
+    "grad_accumulation_steps": 2,
+    "data_scope": "controlled_sample",
+    "seed": 42,
+    "total_parameters": 66955779,
+    "trainable_parameters": 66955779,
+    "trainable_pct": 100.0,
+    "best_epoch": 2,
+    "epochs_ran": 2,
+    "early_stopped": false,
+    "val_f1_macro": 0.689232,
+    "val_f1_weighted": 0.856597,
+    "val_accuracy": 0.835,
+    "val_precision_macro": 0.672408,
+    "val_recall_macro": 0.748531,
+    "val_loss": 0.595681,
+    "f1_negative": 0.738269,
+    "f1_neutral": 0.40785,
+    "f1_positive": 0.921578,
+    "train_time_sec": 375.916,
+    "val_predict_time_sec": 41.6465,
+    "device": "cuda",
+    "status": "COMPLETED"
+  },
+  "winner_test_metrics": {
+    "n_samples": 10000,
+    "accuracy": 0.8381,
+    "precision_macro": 0.678407,
+    "recall_macro": 0.757274,
+    "f1_macro": 0.697076,
+    "f1_weighted": 0.858996,
+    "precision_weighted": 0.893367,
+    "recall_weighted": 0.8381,
+    "labels": [
+      0,
+      1,
+      2
+    ],
+    "class_names": {
+      "0": "Negative",
+      "1": "Neutral",
+      "2": "Positive"
+    },
+    "per_class": {
+      "Negative": {
+        "class_id": 0,
+        "precision": 0.753613,
+        "recall": 0.758836,
+        "f1_score": 0.756215,
+        "support": 1443
+      },
+      "Neutral": {
+        "class_id": 1,
+        "precision": 0.30598,
+        "recall": 0.641333,
+        "f1_score": 0.414298,
+        "support": 750
+      },
+      "Positive": {
+        "class_id": 2,
+        "precision": 0.975627,
+        "recall": 0.871654,
+        "f1_score": 0.920714,
+        "support": 7807
+      }
+    },
+    "confusion_matrix": [
+      [
+        1095,
+        293,
+        55
+      ],
+      [
+        154,
+        481,
+        115
+      ],
+      [
+        204,
+        798,
+        6805
+      ]
+    ],
+    "classification_report_dict": {
+      "Negative": {
+        "precision": 0.7536132140399174,
+        "recall": 0.7588357588357588,
+        "f1-score": 0.7562154696132597,
+        "support": 1443.0
+      },
+      "Neutral": {
+        "precision": 0.3059796437659033,
+        "recall": 0.6413333333333333,
+        "f1-score": 0.4142980189491817,
+        "support": 750.0
+      },
+      "Positive": {
+        "precision": 0.9756272401433692,
+        "recall": 0.8716536441654925,
+        "f1-score": 0.9207143823569206,
+        "support": 7807.0
+      },
+      "accuracy": 0.8381,
+      "macro avg": {
+        "precision": 0.6784066993163966,
+        "recall": 0.7572742454448615,
+        "f1-score": 0.6970759569731206,
+        "support": 10000.0
+      },
+      "weighted avg": {
+        "precision": 0.8933670464483312,
+        "recall": 0.8381,
+        "f1-score": 0.8589959619924299,
+        "support": 10000.0
+      }
+    },
+    "loss": 0.601128,
+    "predict_time_sec": 41.806423
+  },
+  "phase07_comparison": {
+    "status": "VERIFIED_EQUIVALENT_SPLIT",
+    "phase07_experiment_id": "p07_distilbert_baseline",
+    "phase07_val_f1_macro": 0.699485,
+    "phase08_winner_id": "p08_exp3_full_cosine_weighted",
+    "phase08_val_f1_macro": 0.689232,
+    "delta_val_f1_macro": -0.010253,
+    "improved_over_phase07": false
+  },
+  "all_phase08_experiments": [
+    {
+      "record": {
+        "experiment_id": "p08_exp1_frozen_encoder",
+        "display_name": "DistilBERT Frozen Encoder + Class-Weighted Head",
+        "pretrained_model": "distilbert-base-uncased",
+        "strategy": "frozen_encoder",
+        "unfreeze_last_k_layers": 0,
+        "use_class_weights": true,
+        "lr_scheduler": "cosine",
+        "learning_rate": 0.001,
+        "head_lr_multiplier": 1.0,
+        "grad_accumulation_steps": 1,
+        "data_scope": "controlled_sample",
+        "seed": 42,
+        "total_parameters": 66955779,
+        "trainable_parameters": 592899,
+        "trainable_pct": 0.8855,
+        "best_epoch": 2,
+        "epochs_ran": 3,
+        "early_stopped": false,
+        "val_f1_macro": 0.616858,
+        "val_f1_weighted": 0.810001,
+        "val_accuracy": 0.7874,
+        "val_precision_macro": 0.597231,
+        "val_recall_macro": 0.665235,
+        "val_loss": 0.753161,
+        "f1_negative": 0.640984,
+        "f1_neutral": 0.321412,
+        "f1_positive": 0.888178,
+        "train_time_sec": 318.7691,
+        "val_predict_time_sec": 41.7803,
+        "device": "cuda",
+        "status": "COMPLETED"
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.829586,
+          "train_accuracy": 0.68454,
+          "val_loss": 0.773396,
+          "val_accuracy": 0.7912,
+          "val_f1_macro": 0.612958,
+          "val_f1_weighted": 0.810575,
+          "lr_end_of_epoch": 0.0007959980701599376,
+          "epoch_time_sec": 117.0989
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.762107,
+          "train_accuracy": 0.71452,
+          "val_loss": 0.753161,
+          "val_accuracy": 0.7874,
+          "val_f1_macro": 0.616858,
+          "val_f1_weighted": 0.810001,
+          "lr_end_of_epoch": 0.00027416713600537316,
+          "epoch_time_sec": 101.0606
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.734229,
+          "train_accuracy": 0.71938,
+          "val_loss": 0.732459,
+          "val_accuracy": 0.7409,
+          "val_f1_macro": 0.589366,
+          "val_f1_weighted": 0.778947,
+          "lr_end_of_epoch": 0.0,
+          "epoch_time_sec": 100.0997
+        }
+      ]
+    },
+    {
+      "record": {
+        "experiment_id": "p08_exp2_partial_top2_weighted",
+        "display_name": "DistilBERT Partial Fine-Tuning (Top-2 Layers + Discriminative LR + Class Weights)",
+        "pretrained_model": "distilbert-base-uncased",
+        "strategy": "partial_last_k",
+        "unfreeze_last_k_layers": 2,
+        "use_class_weights": true,
+        "lr_scheduler": "cosine",
+        "learning_rate": 3e-05,
+        "head_lr_multiplier": 5.0,
+        "grad_accumulation_steps": 1,
+        "data_scope": "controlled_sample",
+        "seed": 42,
+        "total_parameters": 66955779,
+        "trainable_parameters": 14768643,
+        "trainable_pct": 22.0573,
+        "best_epoch": 3,
+        "epochs_ran": 3,
+        "early_stopped": false,
+        "val_f1_macro": 0.6779,
+        "val_f1_weighted": 0.847866,
+        "val_accuracy": 0.8249,
+        "val_precision_macro": 0.657174,
+        "val_recall_macro": 0.741444,
+        "val_loss": 0.619705,
+        "f1_negative": 0.724638,
+        "f1_neutral": 0.394904,
+        "f1_positive": 0.914157,
+        "train_time_sec": 381.3213,
+        "val_predict_time_sec": 41.7076,
+        "device": "cuda",
+        "status": "COMPLETED"
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.727932,
+          "train_accuracy": 0.74374,
+          "val_loss": 0.640591,
+          "val_accuracy": 0.8294,
+          "val_f1_macro": 0.673503,
+          "val_f1_weighted": 0.848816,
+          "lr_end_of_epoch": 2.5298434581813082e-05,
+          "epoch_time_sec": 126.9275
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.579191,
+          "train_accuracy": 0.8059,
+          "val_loss": 0.604499,
+          "val_accuracy": 0.8152,
+          "val_f1_macro": 0.669495,
+          "val_f1_weighted": 0.841715,
+          "lr_end_of_epoch": 9.061840298846634e-06,
+          "epoch_time_sec": 126.7743
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.513119,
+          "train_accuracy": 0.82952,
+          "val_loss": 0.619705,
+          "val_accuracy": 0.8249,
+          "val_f1_macro": 0.6779,
+          "val_f1_weighted": 0.847866,
+          "lr_end_of_epoch": 0.0,
+          "epoch_time_sec": 127.1649
+        }
+      ]
+    },
+    {
+      "record": {
+        "experiment_id": "p08_exp3_full_cosine_weighted",
+        "display_name": "DistilBERT Full Fine-Tuning (Cosine Schedule + Warmup + Grad Accum + Class Weights)",
+        "pretrained_model": "distilbert-base-uncased",
+        "strategy": "full_finetune",
+        "unfreeze_last_k_layers": 0,
+        "use_class_weights": true,
+        "lr_scheduler": "cosine",
+        "learning_rate": 2.5e-05,
+        "head_lr_multiplier": 2.0,
+        "grad_accumulation_steps": 2,
+        "data_scope": "controlled_sample",
+        "seed": 42,
+        "total_parameters": 66955779,
+        "trainable_parameters": 66955779,
+        "trainable_pct": 100.0,
+        "best_epoch": 2,
+        "epochs_ran": 2,
+        "early_stopped": false,
+        "val_f1_macro": 0.689232,
+        "val_f1_weighted": 0.856597,
+        "val_accuracy": 0.835,
+        "val_precision_macro": 0.672408,
+        "val_recall_macro": 0.748531,
+        "val_loss": 0.595681,
+        "f1_negative": 0.738269,
+        "f1_neutral": 0.40785,
+        "f1_positive": 0.921578,
+        "train_time_sec": 375.916,
+        "val_predict_time_sec": 41.6465,
+        "device": "cuda",
+        "status": "COMPLETED"
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.708837,
+          "train_accuracy": 0.75294,
+          "val_loss": 0.593775,
+          "val_accuracy": 0.8154,
+          "val_f1_macro": 0.671894,
+          "val_f1_weighted": 0.843272,
+          "lr_end_of_epoch": 1.4664498212153303e-05,
+          "epoch_time_sec": 188.0441
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.480964,
+          "train_accuracy": 0.84816,
+          "val_loss": 0.595681,
+          "val_accuracy": 0.835,
+          "val_f1_macro": 0.689232,
+          "val_f1_weighted": 0.856597,
+          "lr_end_of_epoch": 0.0,
+          "epoch_time_sec": 187.3331
+        }
+      ]
+    }
+  ],
+  "runtime_and_memory": {
+    "total_pipeline_time_sec": 1123.991,
+    "rss_start_mb": 1065.31,
+    "rss_end_mb": 3157.98
+  }
+}

@@ -1,0 +1,1869 @@
+{
+  "phase": "Phase 09 \u2014 Comprehensive Error Analysis",
+  "generated_at_utc": "2026-12-22T01:42:19.641161+00:00",
+  "models_analyzed": [
+    "Phase05_linear_svc",
+    "Phase06_bigru",
+    "Phase07_p07_distilbert_baseline",
+    "Phase08_p08_exp3_full_cosine_weighted"
+  ],
+  "high_confidence_threshold": 0.8,
+  "word_length_buckets_spec": [
+    {
+      "label": "very_short (0-15w)",
+      "min_words": 0,
+      "max_words": 15
+    },
+    {
+      "label": "short (16-40w)",
+      "min_words": 16,
+      "max_words": 40
+    },
+    {
+      "label": "medium (41-100w)",
+      "min_words": 41,
+      "max_words": 100
+    },
+    {
+      "label": "long (101-250w)",
+      "min_words": 101,
+      "max_words": 250
+    },
+    {
+      "label": "very_long (251+w)",
+      "min_words": 251,
+      "max_words": null
+    }
+  ],
+  "per_model_reports": {
+    "Phase05_linear_svc": {
+      "model_name": "Phase05_linear_svc",
+      "n_samples": 85268,
+      "total_errors": 10082,
+      "overall_error_rate_pct": 11.8239,
+      "metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.881761,
+        "precision_macro": 0.71246,
+        "recall_macro": 0.71146,
+        "f1_macro": 0.71173,
+        "f1_weighted": 0.880946,
+        "precision_weighted": 0.880265,
+        "recall_weighted": 0.881761,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.750727,
+            "recall": 0.776288,
+            "f1_score": 0.763294,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.440154,
+            "recall": 0.411664,
+            "f1_score": 0.425432,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.9465,
+            "recall": 0.946429,
+            "f1_score": 0.946465,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            9553,
+            1333,
+            1420
+          ],
+          [
+            1622,
+            2633,
+            2141
+          ],
+          [
+            1550,
+            2016,
+            63000
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.7507269155206286,
+            "recall": 0.7762879895985698,
+            "f1-score": 0.7632935160401103,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.4401537947174858,
+            "recall": 0.4116635397123202,
+            "f1-score": 0.42543221845209245,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9465002028214721,
+            "recall": 0.946429107953009,
+            "f1-score": 0.9464646540521457,
+            "support": 66566.0
+          },
+          "accuracy": 0.881761035793029,
+          "macro avg": {
+            "precision": 0.7124603043531955,
+            "recall": 0.7114602124212998,
+            "f1-score": 0.7117301295147828,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8802645962661726,
+            "recall": 0.881761035793029,
+            "f1-score": 0.8809462006760368,
+            "support": 85268.0
+          }
+        }
+      },
+      "confusion_pairs": [
+        {
+          "pair": "Neutral -> Positive",
+          "true_class": "Neutral",
+          "predicted_class": "Positive",
+          "count": 2141,
+          "pct_of_all_errors": 21.2359,
+          "pct_of_true_class": 33.474,
+          "interpretation": "3-star review containing lukewarm praise absorbed by majority positive prior/lexicon."
+        },
+        {
+          "pair": "Positive -> Neutral",
+          "true_class": "Positive",
+          "predicted_class": "Neutral",
+          "count": 2016,
+          "pct_of_all_errors": 19.996,
+          "pct_of_true_class": 3.0286,
+          "interpretation": "Hedged positive review ('good for the price, though...') pulled toward neutral."
+        },
+        {
+          "pair": "Neutral -> Negative",
+          "true_class": "Neutral",
+          "predicted_class": "Negative",
+          "count": 1622,
+          "pct_of_all_errors": 16.0881,
+          "pct_of_true_class": 25.3596,
+          "interpretation": "3-star mixed review with explicit caveats classified as negative."
+        },
+        {
+          "pair": "Positive -> Negative",
+          "true_class": "Positive",
+          "predicted_class": "Negative",
+          "count": 1550,
+          "pct_of_all_errors": 15.3739,
+          "pct_of_true_class": 2.3285,
+          "interpretation": "Severe polarity flip (e.g., negated complaints like 'not bad at all' or 'never disappointed')."
+        },
+        {
+          "pair": "Negative -> Positive",
+          "true_class": "Negative",
+          "predicted_class": "Positive",
+          "count": 1420,
+          "pct_of_all_errors": 14.0845,
+          "pct_of_true_class": 11.5391,
+          "interpretation": "Severe polarity flip (often sarcasm, negation scope, or praise of packaging before complaint)."
+        },
+        {
+          "pair": "Negative -> Neutral",
+          "true_class": "Negative",
+          "predicted_class": "Neutral",
+          "count": 1333,
+          "pct_of_all_errors": 13.2216,
+          "pct_of_true_class": 10.8321,
+          "interpretation": "Softened criticism or polite dissatisfaction misread as neutral."
+        }
+      ],
+      "per_class_analysis": {
+        "classes": {
+          "Negative": {
+            "support": 12306,
+            "correct": 9553,
+            "incorrect": 2753,
+            "precision": 0.750727,
+            "recall": 0.776288,
+            "f1_score": 0.763294,
+            "error_rate_pct": 22.3712
+          },
+          "Neutral": {
+            "support": 6396,
+            "correct": 2633,
+            "incorrect": 3763,
+            "precision": 0.440154,
+            "recall": 0.411664,
+            "f1_score": 0.425432,
+            "error_rate_pct": 58.8336
+          },
+          "Positive": {
+            "support": 66566,
+            "correct": 63000,
+            "incorrect": 3566,
+            "precision": 0.9465,
+            "recall": 0.946429,
+            "f1_score": 0.946465,
+            "error_rate_pct": 5.3571
+          }
+        },
+        "empirically_hardest_class_by_error_rate": "Neutral",
+        "empirically_hardest_class_by_f1": "Neutral"
+      },
+      "confidence_and_calibration": {
+        "probability_available": false,
+        "note": "Model does not expose probability scores (e.g., LinearSVC margin model)."
+      },
+      "length_analysis": {
+        "available": true,
+        "highest_error_bucket_min10": "very_long (251+w)",
+        "buckets": [
+          {
+            "bucket_label": "very_short (0-15w)",
+            "min_words": 0,
+            "max_words": 15,
+            "n_samples": 727,
+            "n_errors": 60,
+            "error_rate_pct": 8.2531,
+            "mean_confidence": null
+          },
+          {
+            "bucket_label": "short (16-40w)",
+            "min_words": 16,
+            "max_words": 40,
+            "n_samples": 28205,
+            "n_errors": 2778,
+            "error_rate_pct": 9.8493,
+            "mean_confidence": null
+          },
+          {
+            "bucket_label": "medium (41-100w)",
+            "min_words": 41,
+            "max_words": 100,
+            "n_samples": 35786,
+            "n_errors": 4055,
+            "error_rate_pct": 11.3312,
+            "mean_confidence": null
+          },
+          {
+            "bucket_label": "long (101-250w)",
+            "min_words": 101,
+            "max_words": 250,
+            "n_samples": 17791,
+            "n_errors": 2729,
+            "error_rate_pct": 15.3392,
+            "mean_confidence": null
+          },
+          {
+            "bucket_label": "very_long (251+w)",
+            "min_words": 251,
+            "max_words": null,
+            "n_samples": 2759,
+            "n_errors": 460,
+            "error_rate_pct": 16.6727,
+            "mean_confidence": null
+          }
+        ]
+      },
+      "representative_errors": [
+        {
+          "Id": 1540,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Negative -> Neutral",
+          "confidence": null,
+          "word_length": 80,
+          "text_snippet": "We enjoy A Taste of Tai's Peanut Noodles... they rock.  That peanutty flavor...mmm... so we decided to try these... um, Ginger, not so much. Nothing really distinguishes these from any other noodle flavor, and the ginger...",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 1710,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Negative -> Neutral",
+          "confidence": null,
+          "word_length": 112,
+          "text_snippet": "These are to potato chips as Pringles are to chips; as instant coffee is to brewed coffee; and Stephen Baldwin is to Alec Baldwin - same family but scant resemblance.  So I'd buy a single, small package at your grocers a...",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 17,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Negative -> Positive",
+          "confidence": null,
+          "word_length": 42,
+          "text_snippet": "I love eating them and they are good for watching TV and looking at movies! It is not too sweet. I like to transfer them to a zip lock baggie so they stay fresh so I can take my time eating them.",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 553,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Negative -> Positive",
+          "confidence": null,
+          "word_length": 77,
+          "text_snippet": "If you are looking for STRONG S/V flavor these definitely aren't for you. Very mild in comparison to many others. I live in TX and I can tell you I've tried ALL S/V chips I can get ahold of. The best of the best are HEB ...",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 107,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Neutral -> Negative",
+          "confidence": null,
+          "word_length": 16,
+          "text_snippet": "not what I was expecting in terms of the company's reputation for excellent home delivery products",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 273,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Neutral -> Negative",
+          "confidence": null,
+          "word_length": 58,
+          "text_snippet": "I thought this was a great buy, but as noted by Scott D., the molasses content was not up to par.  I loved the higher molasses content \"Sugar in the Raw\".  Unfortunately what I purchased recently does not have the higher...",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 851,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Neutral -> Positive",
+          "confidence": null,
+          "word_length": 136,
+          "text_snippet": "If you are concerned with an aluminum free product, then this is the product for you.  Too bad that baking SODA does not in any form contain aluminum.  This is, however a concern for baking POWDER which can, depending on...",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 904,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Neutral -> Positive",
+          "confidence": null,
+          "word_length": 153,
+          "text_snippet": "Earth's Best Turkey Vegetable Dinner hits the spot with apples with turkey. You can add cranberries if you want to take it to the next level.  I just can't find non-sweetened and non-dried cranberries even at the better ...",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 26,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Positive -> Negative",
+          "confidence": null,
+          "word_length": 14,
+          "text_snippet": "Product received is as advertised.<br /><br /><a href=\"http://www.amazon.com/gp/product/B001GVISJM\">Twizzlers, Strawberry, 16-Ounce Bags (Pack of 6)</a>",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 102,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Positive -> Negative",
+          "confidence": null,
+          "word_length": 19,
+          "text_snippet": "Arrived slightly thawed. My parents wouldn't accept it. However, the company was very helpful and issued a full refund.",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 188,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Positive -> Neutral",
+          "confidence": null,
+          "word_length": 31,
+          "text_snippet": "My Scotties were full of hot spots and when I used this within a week all the hot spots were gone. The smell is kinda strong, but not bad. It's tolerablel.",
+          "selection_reason": "Representative error in confusion pair"
+        },
+        {
+          "Id": 307,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Positive -> Neutral",
+          "confidence": null,
+          "word_length": 78,
+          "text_snippet": "I loved this mold!  I wished I could have used it for more than one occasion, but it didn't last.  I did use it to make 30+ suckers for my daughter's first birthday. But there was going to be no way that the mold could b...",
+          "selection_reason": "Representative error in confusion pair"
+        }
+      ]
+    },
+    "Phase06_bigru": {
+      "model_name": "Phase06_bigru",
+      "n_samples": 85268,
+      "total_errors": 11802,
+      "overall_error_rate_pct": 13.8411,
+      "metrics": {
+        "n_samples": 85268,
+        "accuracy": 0.861589,
+        "precision_macro": 0.686985,
+        "recall_macro": 0.733376,
+        "f1_macro": 0.704602,
+        "f1_weighted": 0.870721,
+        "precision_weighted": 0.88321,
+        "recall_weighted": 0.861589,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.737503,
+            "recall": 0.754104,
+            "f1_score": 0.745711,
+            "support": 12306
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.363355,
+            "recall": 0.532989,
+            "f1_score": 0.432121,
+            "support": 6396
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.960097,
+            "recall": 0.913034,
+            "f1_score": 0.935974,
+            "support": 66566
+          }
+        },
+        "confusion_matrix": [
+          [
+            9280,
+            2033,
+            993
+          ],
+          [
+            1454,
+            3409,
+            1533
+          ],
+          [
+            1849,
+            3940,
+            60777
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.7375029802113964,
+            "recall": 0.7541036892572729,
+            "f1-score": 0.745710956647515,
+            "support": 12306.0
+          },
+          "Neutral": {
+            "precision": 0.3633553613302068,
+            "recall": 0.532989368355222,
+            "f1-score": 0.4321206743566992,
+            "support": 6396.0
+          },
+          "Positive": {
+            "precision": 0.9600966778825648,
+            "recall": 0.9130336808580958,
+            "f1-score": 0.9359739429733038,
+            "support": 66566.0
+          },
+          "accuracy": 0.8615893418398461,
+          "macro avg": {
+            "precision": 0.6869850064747226,
+            "recall": 0.7333755794901968,
+            "f1-score": 0.7046018579925061,
+            "support": 85268.0
+          },
+          "weighted avg": {
+            "precision": 0.8832097390050224,
+            "recall": 0.8615893418398461,
+            "f1-score": 0.87072060273081,
+            "support": 85268.0
+          }
+        }
+      },
+      "confusion_pairs": [
+        {
+          "pair": "Positive -> Neutral",
+          "true_class": "Positive",
+          "predicted_class": "Neutral",
+          "count": 3940,
+          "pct_of_all_errors": 33.3842,
+          "pct_of_true_class": 5.9189,
+          "interpretation": "Hedged positive review ('good for the price, though...') pulled toward neutral."
+        },
+        {
+          "pair": "Negative -> Neutral",
+          "true_class": "Negative",
+          "predicted_class": "Neutral",
+          "count": 2033,
+          "pct_of_all_errors": 17.2259,
+          "pct_of_true_class": 16.5204,
+          "interpretation": "Softened criticism or polite dissatisfaction misread as neutral."
+        },
+        {
+          "pair": "Positive -> Negative",
+          "true_class": "Positive",
+          "predicted_class": "Negative",
+          "count": 1849,
+          "pct_of_all_errors": 15.6668,
+          "pct_of_true_class": 2.7777,
+          "interpretation": "Severe polarity flip (e.g., negated complaints like 'not bad at all' or 'never disappointed')."
+        },
+        {
+          "pair": "Neutral -> Positive",
+          "true_class": "Neutral",
+          "predicted_class": "Positive",
+          "count": 1533,
+          "pct_of_all_errors": 12.9893,
+          "pct_of_true_class": 23.9681,
+          "interpretation": "3-star review containing lukewarm praise absorbed by majority positive prior/lexicon."
+        },
+        {
+          "pair": "Neutral -> Negative",
+          "true_class": "Neutral",
+          "predicted_class": "Negative",
+          "count": 1454,
+          "pct_of_all_errors": 12.3199,
+          "pct_of_true_class": 22.733,
+          "interpretation": "3-star mixed review with explicit caveats classified as negative."
+        },
+        {
+          "pair": "Negative -> Positive",
+          "true_class": "Negative",
+          "predicted_class": "Positive",
+          "count": 993,
+          "pct_of_all_errors": 8.4138,
+          "pct_of_true_class": 8.0692,
+          "interpretation": "Severe polarity flip (often sarcasm, negation scope, or praise of packaging before complaint)."
+        }
+      ],
+      "per_class_analysis": {
+        "classes": {
+          "Negative": {
+            "support": 12306,
+            "correct": 9280,
+            "incorrect": 3026,
+            "precision": 0.737503,
+            "recall": 0.754104,
+            "f1_score": 0.745711,
+            "error_rate_pct": 24.5896
+          },
+          "Neutral": {
+            "support": 6396,
+            "correct": 3409,
+            "incorrect": 2987,
+            "precision": 0.363355,
+            "recall": 0.532989,
+            "f1_score": 0.432121,
+            "error_rate_pct": 46.7011
+          },
+          "Positive": {
+            "support": 66566,
+            "correct": 60777,
+            "incorrect": 5789,
+            "precision": 0.960097,
+            "recall": 0.913034,
+            "f1_score": 0.935974,
+            "error_rate_pct": 8.6966
+          }
+        },
+        "empirically_hardest_class_by_error_rate": "Neutral",
+        "empirically_hardest_class_by_f1": "Neutral"
+      },
+      "confidence_and_calibration": {
+        "probability_available": true,
+        "n_evaluated": 85268,
+        "high_confidence_threshold": 0.8,
+        "mean_confidence_overall": 0.8888,
+        "mean_confidence_correct": 0.9202,
+        "mean_confidence_incorrect": 0.6932,
+        "high_confidence_error_rate_pct": 5.408,
+        "expected_calibration_error_ece": 0.027213,
+        "is_empirically_well_calibrated_ece_lt_0_05": true,
+        "overconfident_on_errors": true,
+        "quadrant_counts": {
+          "correct_high_confidence": 62758,
+          "incorrect_high_confidence": 3588,
+          "correct_low_confidence": 10708,
+          "incorrect_low_confidence": 8214
+        },
+        "quadrant_percentages": {
+          "correct_high_confidence": 73.6009,
+          "incorrect_high_confidence": 4.2079,
+          "correct_low_confidence": 12.5581,
+          "incorrect_low_confidence": 9.6332
+        },
+        "reliability_bins": [
+          {
+            "bin": "(0.0, 0.1]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.1, 0.2]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.2, 0.3]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.3, 0.4]",
+            "count": 337,
+            "mean_confidence": 0.3786,
+            "empirical_accuracy": 0.3323,
+            "calibration_gap": 0.0463
+          },
+          {
+            "bin": "(0.4, 0.5]",
+            "count": 2240,
+            "mean_confidence": 0.4629,
+            "empirical_accuracy": 0.4375,
+            "calibration_gap": 0.0254
+          },
+          {
+            "bin": "(0.5, 0.6]",
+            "count": 5106,
+            "mean_confidence": 0.5499,
+            "empirical_accuracy": 0.4961,
+            "calibration_gap": 0.0538
+          },
+          {
+            "bin": "(0.6, 0.7]",
+            "count": 5233,
+            "mean_confidence": 0.6501,
+            "empirical_accuracy": 0.5825,
+            "calibration_gap": 0.0676
+          },
+          {
+            "bin": "(0.7, 0.8]",
+            "count": 6006,
+            "mean_confidence": 0.7515,
+            "empirical_accuracy": 0.6718,
+            "calibration_gap": 0.0797
+          },
+          {
+            "bin": "(0.8, 0.9]",
+            "count": 8726,
+            "mean_confidence": 0.8536,
+            "empirical_accuracy": 0.7781,
+            "calibration_gap": 0.0754
+          },
+          {
+            "bin": "(0.9, 1.0]",
+            "count": 57620,
+            "mean_confidence": 0.9797,
+            "empirical_accuracy": 0.9713,
+            "calibration_gap": 0.0084
+          }
+        ]
+      },
+      "length_analysis": {
+        "available": true,
+        "highest_error_bucket_min10": "very_long (251+w)",
+        "buckets": [
+          {
+            "bucket_label": "very_short (0-15w)",
+            "min_words": 0,
+            "max_words": 15,
+            "n_samples": 727,
+            "n_errors": 82,
+            "error_rate_pct": 11.2792,
+            "mean_confidence": 0.9125
+          },
+          {
+            "bucket_label": "short (16-40w)",
+            "min_words": 16,
+            "max_words": 40,
+            "n_samples": 28205,
+            "n_errors": 3102,
+            "error_rate_pct": 10.998,
+            "mean_confidence": 0.9102
+          },
+          {
+            "bucket_label": "medium (41-100w)",
+            "min_words": 41,
+            "max_words": 100,
+            "n_samples": 35786,
+            "n_errors": 4538,
+            "error_rate_pct": 12.6809,
+            "mean_confidence": 0.8931
+          },
+          {
+            "bucket_label": "long (101-250w)",
+            "min_words": 101,
+            "max_words": 250,
+            "n_samples": 17791,
+            "n_errors": 3226,
+            "error_rate_pct": 18.1328,
+            "mean_confidence": 0.8595
+          },
+          {
+            "bucket_label": "very_long (251+w)",
+            "min_words": 251,
+            "max_words": null,
+            "n_samples": 2759,
+            "n_errors": 854,
+            "error_rate_pct": 30.9532,
+            "mean_confidence": 0.7968
+          }
+        ]
+      },
+      "representative_errors": [
+        {
+          "Id": 159488,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Negative -> Neutral",
+          "confidence": 0.971,
+          "word_length": 59,
+          "text_snippet": "Again this is good stuff but don't buy it here.  At my wal-mart I got this exact same thing for $3.98!!!!!!!!<br />$3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3.98 $3....",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 556333,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Negative -> Neutral",
+          "confidence": 0.9688,
+          "word_length": 25,
+          "text_snippet": "It's OK. Certainly not as good as what you'd get in a restaurant. I thought it was kind of expensive for the portion and quality.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 429636,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Negative -> Positive",
+          "confidence": 0.9994,
+          "word_length": 36,
+          "text_snippet": "I put this on everything I eat, I use a 17 oz bottle about every 2 months, it is amazing on Ramen, Pizza, Burritos, chips, it has amazing flavor and just the right amount of burn.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 106679,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Negative -> Positive",
+          "confidence": 0.9994,
+          "word_length": 26,
+          "text_snippet": "Green tea is a favorite for me and to find it for K-cups is awesome. The flavor is great and the strength is perfect. Love it.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 143947,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Neutral -> Negative",
+          "confidence": 0.9964,
+          "word_length": 57,
+          "text_snippet": "they changed their packaging and stuff in the last year and it appears they've tweaked the recipe as well. They used to be sweeter, very cardboard like now. Great for small kids who don't know any better but I cannot ima...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 158957,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Neutral -> Negative",
+          "confidence": 0.9964,
+          "word_length": 57,
+          "text_snippet": "they changed their packaging and stuff in the last year and it appears they've tweaked the recipe as well. They used to be sweeter, very cardboard like now. Great for small kids who don't know any better but I cannot ima...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 136728,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Neutral -> Positive",
+          "confidence": 0.9994,
+          "word_length": 53,
+          "text_snippet": "Annie's Homegrown Rice Pastas are the best we have found and we are of Italian heritage. We served it to our guests. They all say they could not tell it wasn't wheat when we tell them that they had had rice pasta. It is ...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 532247,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Neutral -> Positive",
+          "confidence": 0.9991,
+          "word_length": 20,
+          "text_snippet": "delicious delicious! delicious delicious! Fast shipment and I think it was a great chance for me to try German candy.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 205877,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Positive -> Negative",
+          "confidence": 0.9957,
+          "word_length": 22,
+          "text_snippet": "Terrible, awful, don't buy it only means availability of this coffee for me.  Need I say more?  Please, please don't buy it!",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 319845,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Positive -> Negative",
+          "confidence": 0.9957,
+          "word_length": 17,
+          "text_snippet": "This product has MSG in it.<br />the company no longer produces \"No MSG\" product.<br />what a shame!",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 140022,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Positive -> Neutral",
+          "confidence": 0.9857,
+          "word_length": 20,
+          "text_snippet": "coffee is ok for the price but it does lack a little in the flavor dept. but it is ok",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 264913,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Positive -> Neutral",
+          "confidence": 0.9847,
+          "word_length": 37,
+          "text_snippet": "This syrup is good but not as potent as I had hoped. Also, it is expensive. I purchased it from Amazon because I could not find it in local stores. I probably will not buy it again.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        }
+      ]
+    },
+    "Phase07_p07_distilbert_baseline": {
+      "model_name": "Phase07_p07_distilbert_baseline",
+      "n_samples": 10000,
+      "total_errors": 1123,
+      "overall_error_rate_pct": 11.23,
+      "metrics": {
+        "n_samples": 10000,
+        "accuracy": 0.8877,
+        "precision_macro": 0.724699,
+        "recall_macro": 0.684393,
+        "f1_macro": 0.699485,
+        "f1_weighted": 0.881041,
+        "precision_weighted": 0.87694,
+        "recall_weighted": 0.8877,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.75429,
+            "recall": 0.761608,
+            "f1_score": 0.757931,
+            "support": 1443
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.482283,
+            "recall": 0.326667,
+            "f1_score": 0.389507,
+            "support": 750
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.937523,
+            "recall": 0.964903,
+            "f1_score": 0.951016,
+            "support": 7807
+          }
+        },
+        "confusion_matrix": [
+          [
+            1099,
+            128,
+            216
+          ],
+          [
+            219,
+            245,
+            286
+          ],
+          [
+            139,
+            135,
+            7533
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.7542896362388469,
+            "recall": 0.7616077616077616,
+            "f1-score": 0.7579310344827587,
+            "support": 1443.0
+          },
+          "Neutral": {
+            "precision": 0.4822834645669291,
+            "recall": 0.32666666666666666,
+            "f1-score": 0.38950715421303655,
+            "support": 750.0
+          },
+          "Positive": {
+            "precision": 0.9375233354075918,
+            "recall": 0.9649032919175099,
+            "f1-score": 0.9510162858224972,
+            "support": 7807.0
+          },
+          "accuracy": 0.8877,
+          "macro avg": {
+            "precision": 0.7246988120711227,
+            "recall": 0.6843925733973126,
+            "f1-score": 0.6994848248394309,
+            "support": 10000.0
+          },
+          "weighted avg": {
+            "precision": 0.8769397223044921,
+            "recall": 0.8877,
+            "f1-score": 0.8810408991834634,
+            "support": 10000.0
+          }
+        }
+      },
+      "confusion_pairs": [
+        {
+          "pair": "Neutral -> Positive",
+          "true_class": "Neutral",
+          "predicted_class": "Positive",
+          "count": 286,
+          "pct_of_all_errors": 25.4675,
+          "pct_of_true_class": 38.1333,
+          "interpretation": "3-star review containing lukewarm praise absorbed by majority positive prior/lexicon."
+        },
+        {
+          "pair": "Neutral -> Negative",
+          "true_class": "Neutral",
+          "predicted_class": "Negative",
+          "count": 219,
+          "pct_of_all_errors": 19.5013,
+          "pct_of_true_class": 29.2,
+          "interpretation": "3-star mixed review with explicit caveats classified as negative."
+        },
+        {
+          "pair": "Negative -> Positive",
+          "true_class": "Negative",
+          "predicted_class": "Positive",
+          "count": 216,
+          "pct_of_all_errors": 19.2342,
+          "pct_of_true_class": 14.9688,
+          "interpretation": "Severe polarity flip (often sarcasm, negation scope, or praise of packaging before complaint)."
+        },
+        {
+          "pair": "Positive -> Negative",
+          "true_class": "Positive",
+          "predicted_class": "Negative",
+          "count": 139,
+          "pct_of_all_errors": 12.3776,
+          "pct_of_true_class": 1.7805,
+          "interpretation": "Severe polarity flip (e.g., negated complaints like 'not bad at all' or 'never disappointed')."
+        },
+        {
+          "pair": "Positive -> Neutral",
+          "true_class": "Positive",
+          "predicted_class": "Neutral",
+          "count": 135,
+          "pct_of_all_errors": 12.0214,
+          "pct_of_true_class": 1.7292,
+          "interpretation": "Hedged positive review ('good for the price, though...') pulled toward neutral."
+        },
+        {
+          "pair": "Negative -> Neutral",
+          "true_class": "Negative",
+          "predicted_class": "Neutral",
+          "count": 128,
+          "pct_of_all_errors": 11.398,
+          "pct_of_true_class": 8.8704,
+          "interpretation": "Softened criticism or polite dissatisfaction misread as neutral."
+        }
+      ],
+      "per_class_analysis": {
+        "classes": {
+          "Negative": {
+            "support": 1443,
+            "correct": 1099,
+            "incorrect": 344,
+            "precision": 0.75429,
+            "recall": 0.761608,
+            "f1_score": 0.757931,
+            "error_rate_pct": 23.8392
+          },
+          "Neutral": {
+            "support": 750,
+            "correct": 245,
+            "incorrect": 505,
+            "precision": 0.482283,
+            "recall": 0.326667,
+            "f1_score": 0.389507,
+            "error_rate_pct": 67.3333
+          },
+          "Positive": {
+            "support": 7807,
+            "correct": 7533,
+            "incorrect": 274,
+            "precision": 0.937523,
+            "recall": 0.964903,
+            "f1_score": 0.951016,
+            "error_rate_pct": 3.5097
+          }
+        },
+        "empirically_hardest_class_by_error_rate": "Neutral",
+        "empirically_hardest_class_by_f1": "Neutral"
+      },
+      "confidence_and_calibration": {
+        "probability_available": true,
+        "n_evaluated": 10000,
+        "high_confidence_threshold": 0.8,
+        "mean_confidence_overall": 0.9216,
+        "mean_confidence_correct": 0.9489,
+        "mean_confidence_incorrect": 0.706,
+        "high_confidence_error_rate_pct": 4.6934,
+        "expected_calibration_error_ece": 0.033877,
+        "is_empirically_well_calibrated_ece_lt_0_05": true,
+        "overconfident_on_errors": true,
+        "quadrant_counts": {
+          "correct_high_confidence": 8021,
+          "incorrect_high_confidence": 395,
+          "correct_low_confidence": 856,
+          "incorrect_low_confidence": 728
+        },
+        "quadrant_percentages": {
+          "correct_high_confidence": 80.21,
+          "incorrect_high_confidence": 3.95,
+          "correct_low_confidence": 8.56,
+          "incorrect_low_confidence": 7.28
+        },
+        "reliability_bins": [
+          {
+            "bin": "(0.0, 0.1]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.1, 0.2]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.2, 0.3]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.3, 0.4]",
+            "count": 24,
+            "mean_confidence": 0.3768,
+            "empirical_accuracy": 0.2917,
+            "calibration_gap": 0.0851
+          },
+          {
+            "bin": "(0.4, 0.5]",
+            "count": 285,
+            "mean_confidence": 0.4632,
+            "empirical_accuracy": 0.407,
+            "calibration_gap": 0.0562
+          },
+          {
+            "bin": "(0.5, 0.6]",
+            "count": 402,
+            "mean_confidence": 0.5492,
+            "empirical_accuracy": 0.4776,
+            "calibration_gap": 0.0715
+          },
+          {
+            "bin": "(0.6, 0.7]",
+            "count": 453,
+            "mean_confidence": 0.6514,
+            "empirical_accuracy": 0.5673,
+            "calibration_gap": 0.0841
+          },
+          {
+            "bin": "(0.7, 0.8]",
+            "count": 420,
+            "mean_confidence": 0.7479,
+            "empirical_accuracy": 0.6762,
+            "calibration_gap": 0.0717
+          },
+          {
+            "bin": "(0.8, 0.9]",
+            "count": 527,
+            "mean_confidence": 0.8533,
+            "empirical_accuracy": 0.7362,
+            "calibration_gap": 0.117
+          },
+          {
+            "bin": "(0.9, 1.0]",
+            "count": 7889,
+            "mean_confidence": 0.9881,
+            "empirical_accuracy": 0.9675,
+            "calibration_gap": 0.0205
+          }
+        ]
+      },
+      "length_analysis": {
+        "available": true,
+        "highest_error_bucket_min10": "very_long (251+w)",
+        "buckets": [
+          {
+            "bucket_label": "very_short (0-15w)",
+            "min_words": 0,
+            "max_words": 15,
+            "n_samples": 86,
+            "n_errors": 7,
+            "error_rate_pct": 8.1395,
+            "mean_confidence": 0.9671
+          },
+          {
+            "bucket_label": "short (16-40w)",
+            "min_words": 16,
+            "max_words": 40,
+            "n_samples": 3320,
+            "n_errors": 267,
+            "error_rate_pct": 8.0422,
+            "mean_confidence": 0.9452
+          },
+          {
+            "bucket_label": "medium (41-100w)",
+            "min_words": 41,
+            "max_words": 100,
+            "n_samples": 4175,
+            "n_errors": 439,
+            "error_rate_pct": 10.515,
+            "mean_confidence": 0.9235
+          },
+          {
+            "bucket_label": "long (101-250w)",
+            "min_words": 101,
+            "max_words": 250,
+            "n_samples": 2086,
+            "n_errors": 329,
+            "error_rate_pct": 15.7718,
+            "mean_confidence": 0.8889
+          },
+          {
+            "bucket_label": "very_long (251+w)",
+            "min_words": 251,
+            "max_words": null,
+            "n_samples": 333,
+            "n_errors": 81,
+            "error_rate_pct": 24.3243,
+            "mean_confidence": 0.8561
+          }
+        ]
+      },
+      "representative_errors": [
+        {
+          "Id": 67677,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Negative -> Neutral",
+          "confidence": 0.7967,
+          "word_length": 46,
+          "text_snippet": "If you like flavored coffee, this is okay.  It does have the smell and flavor of a chocolate donut.  It is not very strong or robust.  I tried this out of curiosity.  I would not order it again, but then I like a rich ro...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 217017,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Negative -> Neutral",
+          "confidence": 0.7711,
+          "word_length": 36,
+          "text_snippet": "The noodle is ok but not as tasty, spicy as other Asian noodle i've tried. It is way too insipid as i has to put much sauces and i know my taste isn't salty at all.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 464800,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Negative -> Positive",
+          "confidence": 0.9983,
+          "word_length": 15,
+          "text_snippet": "BEST COFFEE ON THE MARKET.  HAVE IT EVERY MORNING.  REALLY LIKE THE EASE OF USE",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 124964,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Negative -> Positive",
+          "confidence": 0.9981,
+          "word_length": 37,
+          "text_snippet": "I just bought this syrup from sodastream's site for 9.99 and there was also a coupon that let me get one syrup free.  I love this flavor, so far it is my favorite.  Give a comparable price!",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 543320,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Neutral -> Negative",
+          "confidence": 0.981,
+          "word_length": 86,
+          "text_snippet": "This new feature of popping corn in a container that can be turned into bowel should appeal to most everyone, but in this case they should have spent more time trying to improve the taste of the popcorn. It's dry and tas...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 18892,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Neutral -> Negative",
+          "confidence": 0.9803,
+          "word_length": 26,
+          "text_snippet": "Warning - this tea is packaged in the US, and not the UK.  Hence, it is weak and tasteless compared to the British equivalent.  Very disappointing.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 424968,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Neutral -> Positive",
+          "confidence": 0.9982,
+          "word_length": 35,
+          "text_snippet": "I grew up on S&B Golden Curry but over time I found my tastes broadening as I traveled other parts of Asia. This delicious curry is as good as many you would find in restaurants.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 519633,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Neutral -> Positive",
+          "confidence": 0.9979,
+          "word_length": 88,
+          "text_snippet": "The service was excellent from Amazon,it always is. I compare other companies to Amazon.  Amazon has set the level of customer service, and quickness to such a high level, extremely hard to beat. Nine out of ten times I ...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 366836,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Positive -> Negative",
+          "confidence": 0.9842,
+          "word_length": 110,
+          "text_snippet": "We always order organic shelled hemp seeds from Nutiva and we love them but the last order we received was horrible.  There were a ton of shells mixed in with the product which made it very bitter and hard to eat.  I don...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 121558,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Positive -> Negative",
+          "confidence": 0.9818,
+          "word_length": 27,
+          "text_snippet": "Super product! Very poor packaging! Four large plastic jars rolling around in a cardboard box. Had they been glass, they never would have made the shipping intact!",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 76777,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Positive -> Neutral",
+          "confidence": 0.779,
+          "word_length": 22,
+          "text_snippet": "If you like the earthy, kinda sheep-manure flavor of Starbucks, then you will like this. Not my favorite, but it is okay.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 117152,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Positive -> Neutral",
+          "confidence": 0.749,
+          "word_length": 64,
+          "text_snippet": "It arrived quicker than I thought ... but when opening the bags of chocolate some of the peices had gone kind of pale and white.  It looked like it had melted and then dryed.  I am sure it got hot and just melted.  The t...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        }
+      ]
+    },
+    "Phase08_p08_exp3_full_cosine_weighted": {
+      "model_name": "Phase08_p08_exp3_full_cosine_weighted",
+      "n_samples": 10000,
+      "total_errors": 1650,
+      "overall_error_rate_pct": 16.5,
+      "metrics": {
+        "n_samples": 10000,
+        "accuracy": 0.835,
+        "precision_macro": 0.672408,
+        "recall_macro": 0.748531,
+        "f1_macro": 0.689232,
+        "f1_weighted": 0.856597,
+        "precision_weighted": 0.891917,
+        "recall_weighted": 0.835,
+        "labels": [
+          0,
+          1,
+          2
+        ],
+        "class_names": {
+          "0": "Negative",
+          "1": "Neutral",
+          "2": "Positive"
+        },
+        "per_class": {
+          "Negative": {
+            "class_id": 0,
+            "precision": 0.740586,
+            "recall": 0.735967,
+            "f1_score": 0.738269,
+            "support": 1443
+          },
+          "Neutral": {
+            "class_id": 1,
+            "precision": 0.299875,
+            "recall": 0.637333,
+            "f1_score": 0.40785,
+            "support": 750
+          },
+          "Positive": {
+            "class_id": 2,
+            "precision": 0.976764,
+            "recall": 0.872294,
+            "f1_score": 0.921578,
+            "support": 7807
+          }
+        },
+        "confusion_matrix": [
+          [
+            1062,
+            325,
+            56
+          ],
+          [
+            166,
+            478,
+            106
+          ],
+          [
+            206,
+            791,
+            6810
+          ]
+        ],
+        "classification_report_dict": {
+          "Negative": {
+            "precision": 0.7405857740585774,
+            "recall": 0.735966735966736,
+            "f1-score": 0.7382690302398331,
+            "support": 1443.0
+          },
+          "Neutral": {
+            "precision": 0.2998745294855709,
+            "recall": 0.6373333333333333,
+            "f1-score": 0.40784982935153585,
+            "support": 750.0
+          },
+          "Positive": {
+            "precision": 0.9767641996557659,
+            "recall": 0.8722940950429102,
+            "f1-score": 0.9215779146085662,
+            "support": 7807.0
+          },
+          "accuracy": 0.835,
+          "macro avg": {
+            "precision": 0.6724081677333048,
+            "recall": 0.7485313881143264,
+            "f1-score": 0.689232258066645,
+            "support": 10000.0
+          },
+          "weighted avg": {
+            "precision": 0.8919169275793268,
+            "recall": 0.835,
+            "f1-score": 0.8565968361998808,
+            "support": 10000.0
+          }
+        }
+      },
+      "confusion_pairs": [
+        {
+          "pair": "Positive -> Neutral",
+          "true_class": "Positive",
+          "predicted_class": "Neutral",
+          "count": 791,
+          "pct_of_all_errors": 47.9394,
+          "pct_of_true_class": 10.1319,
+          "interpretation": "Hedged positive review ('good for the price, though...') pulled toward neutral."
+        },
+        {
+          "pair": "Negative -> Neutral",
+          "true_class": "Negative",
+          "predicted_class": "Neutral",
+          "count": 325,
+          "pct_of_all_errors": 19.697,
+          "pct_of_true_class": 22.5225,
+          "interpretation": "Softened criticism or polite dissatisfaction misread as neutral."
+        },
+        {
+          "pair": "Positive -> Negative",
+          "true_class": "Positive",
+          "predicted_class": "Negative",
+          "count": 206,
+          "pct_of_all_errors": 12.4848,
+          "pct_of_true_class": 2.6387,
+          "interpretation": "Severe polarity flip (e.g., negated complaints like 'not bad at all' or 'never disappointed')."
+        },
+        {
+          "pair": "Neutral -> Negative",
+          "true_class": "Neutral",
+          "predicted_class": "Negative",
+          "count": 166,
+          "pct_of_all_errors": 10.0606,
+          "pct_of_true_class": 22.1333,
+          "interpretation": "3-star mixed review with explicit caveats classified as negative."
+        },
+        {
+          "pair": "Neutral -> Positive",
+          "true_class": "Neutral",
+          "predicted_class": "Positive",
+          "count": 106,
+          "pct_of_all_errors": 6.4242,
+          "pct_of_true_class": 14.1333,
+          "interpretation": "3-star review containing lukewarm praise absorbed by majority positive prior/lexicon."
+        },
+        {
+          "pair": "Negative -> Positive",
+          "true_class": "Negative",
+          "predicted_class": "Positive",
+          "count": 56,
+          "pct_of_all_errors": 3.3939,
+          "pct_of_true_class": 3.8808,
+          "interpretation": "Severe polarity flip (often sarcasm, negation scope, or praise of packaging before complaint)."
+        }
+      ],
+      "per_class_analysis": {
+        "classes": {
+          "Negative": {
+            "support": 1443,
+            "correct": 1062,
+            "incorrect": 381,
+            "precision": 0.740586,
+            "recall": 0.735967,
+            "f1_score": 0.738269,
+            "error_rate_pct": 26.4033
+          },
+          "Neutral": {
+            "support": 750,
+            "correct": 478,
+            "incorrect": 272,
+            "precision": 0.299875,
+            "recall": 0.637333,
+            "f1_score": 0.40785,
+            "error_rate_pct": 36.2667
+          },
+          "Positive": {
+            "support": 7807,
+            "correct": 6810,
+            "incorrect": 997,
+            "precision": 0.976764,
+            "recall": 0.872294,
+            "f1_score": 0.921578,
+            "error_rate_pct": 12.7706
+          }
+        },
+        "empirically_hardest_class_by_error_rate": "Neutral",
+        "empirically_hardest_class_by_f1": "Neutral"
+      },
+      "confidence_and_calibration": {
+        "probability_available": true,
+        "n_evaluated": 10000,
+        "high_confidence_threshold": 0.8,
+        "mean_confidence_overall": 0.8721,
+        "mean_confidence_correct": 0.9083,
+        "mean_confidence_incorrect": 0.6888,
+        "high_confidence_error_rate_pct": 6.2131,
+        "expected_calibration_error_ece": 0.043423,
+        "is_empirically_well_calibrated_ece_lt_0_05": true,
+        "overconfident_on_errors": true,
+        "quadrant_counts": {
+          "correct_high_confidence": 6989,
+          "incorrect_high_confidence": 463,
+          "correct_low_confidence": 1361,
+          "incorrect_low_confidence": 1187
+        },
+        "quadrant_percentages": {
+          "correct_high_confidence": 69.89,
+          "incorrect_high_confidence": 4.63,
+          "correct_low_confidence": 13.61,
+          "incorrect_low_confidence": 11.87
+        },
+        "reliability_bins": [
+          {
+            "bin": "(0.0, 0.1]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.1, 0.2]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.2, 0.3]",
+            "count": 0,
+            "mean_confidence": null,
+            "empirical_accuracy": null
+          },
+          {
+            "bin": "(0.3, 0.4]",
+            "count": 22,
+            "mean_confidence": 0.3864,
+            "empirical_accuracy": 0.4545,
+            "calibration_gap": -0.0682
+          },
+          {
+            "bin": "(0.4, 0.5]",
+            "count": 266,
+            "mean_confidence": 0.4696,
+            "empirical_accuracy": 0.3947,
+            "calibration_gap": 0.0749
+          },
+          {
+            "bin": "(0.5, 0.6]",
+            "count": 718,
+            "mean_confidence": 0.5508,
+            "empirical_accuracy": 0.4582,
+            "calibration_gap": 0.0925
+          },
+          {
+            "bin": "(0.6, 0.7]",
+            "count": 705,
+            "mean_confidence": 0.6521,
+            "empirical_accuracy": 0.5674,
+            "calibration_gap": 0.0847
+          },
+          {
+            "bin": "(0.7, 0.8]",
+            "count": 837,
+            "mean_confidence": 0.7519,
+            "empirical_accuracy": 0.6177,
+            "calibration_gap": 0.1342
+          },
+          {
+            "bin": "(0.8, 0.9]",
+            "count": 1229,
+            "mean_confidence": 0.8536,
+            "empirical_accuracy": 0.7364,
+            "calibration_gap": 0.1172
+          },
+          {
+            "bin": "(0.9, 1.0]",
+            "count": 6223,
+            "mean_confidence": 0.9728,
+            "empirical_accuracy": 0.9777,
+            "calibration_gap": -0.0049
+          }
+        ]
+      },
+      "length_analysis": {
+        "available": true,
+        "highest_error_bucket_min10": "very_long (251+w)",
+        "buckets": [
+          {
+            "bucket_label": "very_short (0-15w)",
+            "min_words": 0,
+            "max_words": 15,
+            "n_samples": 86,
+            "n_errors": 8,
+            "error_rate_pct": 9.3023,
+            "mean_confidence": 0.9208
+          },
+          {
+            "bucket_label": "short (16-40w)",
+            "min_words": 16,
+            "max_words": 40,
+            "n_samples": 3320,
+            "n_errors": 403,
+            "error_rate_pct": 12.1386,
+            "mean_confidence": 0.9078
+          },
+          {
+            "bucket_label": "medium (41-100w)",
+            "min_words": 41,
+            "max_words": 100,
+            "n_samples": 4175,
+            "n_errors": 582,
+            "error_rate_pct": 13.9401,
+            "mean_confidence": 0.8843
+          },
+          {
+            "bucket_label": "long (101-250w)",
+            "min_words": 101,
+            "max_words": 250,
+            "n_samples": 2086,
+            "n_errors": 515,
+            "error_rate_pct": 24.6884,
+            "mean_confidence": 0.8084
+          },
+          {
+            "bucket_label": "very_long (251+w)",
+            "min_words": 251,
+            "max_words": null,
+            "n_samples": 333,
+            "n_errors": 142,
+            "error_rate_pct": 42.6426,
+            "mean_confidence": 0.7481
+          }
+        ]
+      },
+      "representative_errors": [
+        {
+          "Id": 217017,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Negative -> Neutral",
+          "confidence": 0.9277,
+          "word_length": 36,
+          "text_snippet": "The noodle is ok but not as tasty, spicy as other Asian noodle i've tried. It is way too insipid as i has to put much sauces and i know my taste isn't salty at all.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 67677,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Negative -> Neutral",
+          "confidence": 0.9254,
+          "word_length": 46,
+          "text_snippet": "If you like flavored coffee, this is okay.  It does have the smell and flavor of a chocolate donut.  It is not very strong or robust.  I tried this out of curiosity.  I would not order it again, but then I like a rich ro...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 124964,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Negative -> Positive",
+          "confidence": 0.9894,
+          "word_length": 37,
+          "text_snippet": "I just bought this syrup from sodastream's site for 9.99 and there was also a coupon that let me get one syrup free.  I love this flavor, so far it is my favorite.  Give a comparable price!",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 457623,
+          "true_sentiment": "Negative",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Negative -> Positive",
+          "confidence": 0.9889,
+          "word_length": 34,
+          "text_snippet": "How could this save us as customers while Target sells for $5.99/bottle or Babies R Us for $6.49/bottle?<br /><br />The product itself is awesome.  My baby loves it.  It is really ready to use.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 232234,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Neutral -> Negative",
+          "confidence": 0.9771,
+          "word_length": 78,
+          "text_snippet": "I received my Pirouline wafers after ordering a case of 6 cans, however, up to now, I have opened three cans and all the contents are broken or shredded due to poor handling.<br />I was hoping to use this to decorate cak...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 543320,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Neutral -> Negative",
+          "confidence": 0.9732,
+          "word_length": 86,
+          "text_snippet": "This new feature of popping corn in a container that can be turned into bowel should appeal to most everyone, but in this case they should have spent more time trying to improve the taste of the popcorn. It's dry and tas...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 424968,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Neutral -> Positive",
+          "confidence": 0.9892,
+          "word_length": 35,
+          "text_snippet": "I grew up on S&B Golden Curry but over time I found my tastes broadening as I traveled other parts of Asia. This delicious curry is as good as many you would find in restaurants.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 416618,
+          "true_sentiment": "Neutral",
+          "predicted_sentiment": "Positive",
+          "confusion_pair": "Neutral -> Positive",
+          "confidence": 0.9879,
+          "word_length": 37,
+          "text_snippet": "I often brag to my friends about my breakfast cereal showing up at the front door every 2 months.  The product is great and the subscription service is great.  Very easy to accelerate shipments or delay them.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 121558,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Positive -> Negative",
+          "confidence": 0.9823,
+          "word_length": 27,
+          "text_snippet": "Super product! Very poor packaging! Four large plastic jars rolling around in a cardboard box. Had they been glass, they never would have made the shipping intact!",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 366836,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Negative",
+          "confusion_pair": "Positive -> Negative",
+          "confidence": 0.9821,
+          "word_length": 110,
+          "text_snippet": "We always order organic shelled hemp seeds from Nutiva and we love them but the last order we received was horrible.  There were a ton of shells mixed in with the product which made it very bitter and hard to eat.  I don...",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 303783,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Positive -> Neutral",
+          "confidence": 0.9283,
+          "word_length": 20,
+          "text_snippet": "It's not the tastiest health/nutrition bar, but it may be one of the healthiest.  It's good, but not the tastiest.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        },
+        {
+          "Id": 273624,
+          "true_sentiment": "Positive",
+          "predicted_sentiment": "Neutral",
+          "confusion_pair": "Positive -> Neutral",
+          "confidence": 0.928,
+          "word_length": 41,
+          "text_snippet": "Good chips, i will purchase them again but they are kind of weak on BBQ floavor. it could be kicked up and still have great flavor. but still a good chip and kind of small for the price, but still good.",
+          "selection_reason": "Highest-confidence error in confusion pair"
+        }
+      ]
+    }
+  },
+  "cross_model_disagreement": {
+    "available": true,
+    "models_compared": [
+      "Phase05_linear_svc",
+      "Phase06_bigru",
+      "Phase07_p07_distilbert_baseline",
+      "Phase08_p08_exp3_full_cosine_weighted"
+    ],
+    "aligned_sample_count": 10000,
+    "unanimous_prediction_count": 7803,
+    "unanimous_prediction_pct": 78.03,
+    "any_disagreement_count": 2197,
+    "any_disagreement_pct": 21.97,
+    "all_models_correct_count": 7514,
+    "all_models_correct_pct": 75.14,
+    "all_models_wrong_count": 430,
+    "all_models_wrong_pct": 4.3,
+    "sample_ids_all_models_wrong": [
+      1187,
+      1612,
+      2520,
+      4580,
+      4609,
+      6734,
+      8789,
+      12305,
+      13703,
+      13957
+    ],
+    "pairwise_agreement_pct": {
+      "Phase05_linear_svc": {
+        "Phase05_linear_svc": 100.0,
+        "Phase06_bigru": 89.69,
+        "Phase07_p07_distilbert_baseline": 88.76,
+        "Phase08_p08_exp3_full_cosine_weighted": 84.16
+      },
+      "Phase06_bigru": {
+        "Phase05_linear_svc": 89.69,
+        "Phase06_bigru": 100.0,
+        "Phase07_p07_distilbert_baseline": 86.97,
+        "Phase08_p08_exp3_full_cosine_weighted": 85.99
+      },
+      "Phase07_p07_distilbert_baseline": {
+        "Phase05_linear_svc": 88.76,
+        "Phase06_bigru": 86.97,
+        "Phase07_p07_distilbert_baseline": 100.0,
+        "Phase08_p08_exp3_full_cosine_weighted": 87.27
+      },
+      "Phase08_p08_exp3_full_cosine_weighted": {
+        "Phase05_linear_svc": 84.16,
+        "Phase06_bigru": 85.99,
+        "Phase07_p07_distilbert_baseline": 87.27,
+        "Phase08_p08_exp3_full_cosine_weighted": 100.0
+      }
+    },
+    "cross_family_comparisons": {
+      "traditional_ml_vs_transformer": {
+        "traditional_ml_model": "Phase05_linear_svc",
+        "transformer_model": "Phase08_p08_exp3_full_cosine_weighted",
+        "traditional_correct_transformer_wrong_count": 930,
+        "traditional_correct_transformer_wrong_pct": 9.3,
+        "transformer_correct_traditional_wrong_count": 463,
+        "transformer_correct_traditional_wrong_pct": 4.63,
+        "sample_ids_traditional_wins": [
+          147,
+          655,
+          1347,
+          1620,
+          1963,
+          3261,
+          4127,
+          5660
+        ],
+        "sample_ids_transformer_wins": [
+          346,
+          2899,
+          3151,
+          3166,
+          4866,
+          7461,
+          12972,
+          13235
+        ]
+      },
+      "deep_learning_vs_traditional_ml": {
+        "deep_learning_model": "Phase06_bigru",
+        "traditional_ml_model": "Phase05_linear_svc",
+        "disagreement_count": 1031,
+        "disagreement_pct": 10.31,
+        "dl_correct_traditional_wrong_count": 348,
+        "traditional_correct_dl_wrong_count": 551
+      },
+      "deep_learning_vs_transformer": {
+        "deep_learning_model": "Phase06_bigru",
+        "transformer_model": "Phase08_p08_exp3_full_cosine_weighted",
+        "disagreement_count": 1401,
+        "disagreement_pct": 14.01,
+        "dl_correct_transformer_wrong_count": 752,
+        "transformer_correct_dl_wrong_count": 488
+      }
+    }
+  }
+}

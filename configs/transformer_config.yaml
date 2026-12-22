@@ -24,8 +24,8 @@ phase07:
   experiment_id: "p07_distilbert_baseline"
   display_name: "DistilBERT Baseline (Full Fine-Tuning, Linear LR)"
   max_seq_len: 128
-  batch_size: 32
-  eval_batch_size: 64
+  batch_size: 64
+  eval_batch_size: 256
   epochs: 2
   learning_rate: 0.00003
   weight_decay: 0.01
@@ -34,15 +34,15 @@ phase07:
   grad_accumulation_steps: 1
   grad_clip_norm: 1.0
   use_class_weights: false
-  use_amp: false
+  use_amp: true
   early_stopping_patience: 2
   early_stopping_min_delta: 0.0005
   primary_metric: "f1_macro"
   evaluate_on_test: true
-  # Controlled sample caps when full 398K Transformer training exceeds local hardware budget (null = full split)
-  max_train_samples: 20000
-  max_val_samples: 5000
-  max_test_samples: 5000
+  # Controlled stratified sample tuned for Tesla T4 (50K/10K/10K; full 398K worst-case ~15.3 min/epoch)
+  max_train_samples: 50000
+  max_val_samples: 10000
+  max_test_samples: 10000
   artifacts_dir: "reports/models/phase07"
   metrics_dir: "reports/metrics"
   figures_dir: "reports/figures"
@@ -53,17 +53,17 @@ phase07:
 phase08:
   primary_metric: "f1_macro"
   max_seq_len: 128
-  batch_size: 32
-  eval_batch_size: 64
+  batch_size: 64
+  eval_batch_size: 256
   grad_clip_norm: 1.0
-  use_amp: false
+  use_amp: true
   early_stopping_patience: 2
   early_stopping_min_delta: 0.0005
   evaluate_winner_on_test: true
   # Uses identical deterministic split caps as Phase 07 so Phase 07 vs Phase 08 comparison is 100% apple-to-apple
-  max_train_samples: 20000
-  max_val_samples: 5000
-  max_test_samples: 5000
+  max_train_samples: 50000
+  max_val_samples: 10000
+  max_test_samples: 10000
   artifacts_dir: "reports/models/phase08"
   metrics_dir: "reports/metrics"
   figures_dir: "reports/figures"

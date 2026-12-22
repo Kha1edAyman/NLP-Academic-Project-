@@ -36,7 +36,8 @@
 | 14 | **Update Cross-Phase Comparison & Status Docs** | `62a46f6` | Updated `reports/current_model_comparison.md`, `reports/metrics/current_best_model_summary.json`, `README.md`, `docs/phase06_deep_learning.md`, and `reports/phase06_completion_report.md` with verified Phase 05 + T4 Phase 06 results; verified programmatically (`ALL CONSISTENCY CHECKS PASSED`). |
 | 15 | **Full Regression Test Suite** | — | `python3 -m unittest discover -s tests -v` → **`Ran 95 tests in 82.491s — OK`** (`0` failed, `0` skipped — Phase 04 disk compatibility test now executes and passes). |
 | 16 | **Create Living Session Report & Commit** | `b6677ed` | Created `reports/session_progress_report.md` to track every session step continuously going forward. |
-| 17 | **GitHub CLI Auth & Push to `origin/main`** | *(this commit)* | Authenticated GitHub CLI as `AhmedAminz` via device flow, configured `gh auth setup-git`, and pushed all session commits to `origin/main`. |
+| 17 | **GitHub CLI Auth & Push to `origin/main`** | `768559e` | Authenticated GitHub CLI as `AhmedAminz` via device flow, configured `gh auth setup-git`, and pushed all session commits to `origin/main`. |
+| 18 | **Tune Phase 07–08 Config for Tesla T4 CUDA** | *(this commit)* | Benchmarked `distilbert-base-uncased` on T4 (`fp16` AMP, `bs=64`, `L=128`: `147.6 ms/step`, `2.59 GB` VRAM, worst-case full 398K epoch `15.3 min`). Tuned `configs/transformer_config.yaml` to `use_amp: true`, `batch_size: 64`, `eval_batch_size: 256`, and matched `50K / 10K / 10K` stratified splits across Phases 07 & 08 for high-signal apple-to-apple T4 training. |
 
 ---
 

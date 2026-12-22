@@ -32,9 +32,9 @@ Full schema, data quality findings, and EDA documentation are maintained in [`do
 
 | Designation | Model | Phase | Val Macro-F1 | Val Accuracy | Notes |
 | --- | --- | --- | ---: | ---: | --- |
-| **Best Traditional ML Model** | **Linear SVM (`linear_svc__tuned`)** | Phase 05 | **0.7119** | **0.8818** | Tuned (`C=0.1, class_weight="balanced"`); not retrained / no additional epochs; test set untouched |
-| **Best Deep Learning Model** | **Multi-Scale TextCNN (`text_cnn`)** | Phase 06 | **0.6485** | **0.7960** | 3-epoch MPS run; held-out test *(reporting only)*: `0.6452` Macro-F1, `0.7922` Accuracy |
-| **Current Overall Best Model** | **Linear SVM (`linear_svc__tuned`)** | Phase 05 | **0.7119** | **0.8818** | Leads `TextCNN` by **`+0.0634`** Val Macro-F1 and **`+0.0859`** Val Accuracy |
+| **Best Traditional ML Model** | **Linear SVM (`linear_svc__tuned`)** | Phase 05 | **0.7117** | **0.8818** | Tuned (`C=0.1, class_weight="balanced"`, CPU); test set untouched *(archived original: `0.7119`)* |
+| **Best Deep Learning Model** | **Bidirectional GRU (`bigru`)** | Phase 06 | **0.7046** | **0.8616** | Full-dataset Tesla T4 CUDA (best epoch 7/8); held-out test *(reporting only)*: `0.7013` Macro-F1, `0.8564` Accuracy |
+| **Current Overall Best Model** | **Linear SVM (`linear_svc__tuned`)** | Phase 05 | **0.7117** | **0.8818** | Leads `BiGRU` by **`+0.0071`** Val Macro-F1 and **`+0.0202`** Val Accuracy (`BiGRU` leads Neutral F1: `0.4321` vs `0.4254`) |
 
 See [`reports/current_model_comparison.md`](reports/current_model_comparison.md) and [`reports/metrics/current_best_model_summary.json`](reports/metrics/current_best_model_summary.json) for the full comparison table, per-class metrics, non-equivalent controlled runs (e.g., 30K CPU BiGRU), and missing-artifact notes.
 

@@ -54,10 +54,10 @@
 - **Delta (`Phase 06 - Phase 05`):** **`-0.0634`** Val Macro-F1 (`-0.0859` Val Accuracy).
 - **Prediction Agreement:** `71,212 / 85,268` (`83.52%` agreement; `14,056` disagreements).
 
-> **Cross-Phase Selection Status (Provisional):**
-> - **Best Traditional ML Model:** `LinearSVC` (`linear_svc__tuned`, Phase 05 — `Val Macro-F1 = 0.7119`, `Val Accuracy = 0.8818`; not retrained / no additional epochs; test set untouched)
-> - **Best Deep Learning Model:** Multi-Scale `TextCNN` (`text_cnn`, Phase 06 — `Val Macro-F1 = 0.6485`, `Val Accuracy = 0.7960`; held-out test metrics preserved strictly for reporting: `Test Macro-F1 = 0.6452`, `Test Accuracy = 0.7922`)
-> - **Current Overall Best Model:** **`LinearSVC` (`linear_svc__tuned`)**, selected strictly by Validation Macro-F1 (**provisional** pending Phases 07–08 Transformer experiments). See [`reports/current_model_comparison.md`](current_model_comparison.md).
+> **Cross-Phase Selection Status (Provisional — Updated with Tesla T4 CUDA Full-Dataset Run):**
+> - **Best Traditional ML Model:** `LinearSVC` (`linear_svc__tuned`, Phase 05 — `Val Macro-F1 = 0.7117`, `Val Accuracy = 0.8818`; archived original: `0.7119`; test set untouched)
+> - **Best Deep Learning Model:** **Bidirectional GRU (`bigru`)**, Phase 06 full-dataset **Tesla T4 CUDA** run (`Val Macro-F1 = 0.7046`, `Val Accuracy = 0.8616`, best epoch `7/8`; held-out test reporting only: `Test Macro-F1 = 0.7013`, `Test Accuracy = 0.8564`, `Neg 0.7393 / Neu 0.4317 / Pos 0.9329`). T4 `text_cnn` scored `0.6630` (epoch `5/7`, early stopped); `embedding_avg_mlp` scored `0.6462` (epoch `7/8`). Original 3-epoch MPS run (`text_cnn` `0.6485`) is archived in [`reports/experiments/phase06_mps_baseline/`](experiments/phase06_mps_baseline/).
+> - **Current Overall Best Model:** **`LinearSVC` (`linear_svc__tuned`)**, leading `BiGRU` by `+0.0071` Val Macro-F1 (`89.70%` agreement; **provisional** pending Phases 07–08 Transformer experiments). See [`reports/current_model_comparison.md`](current_model_comparison.md).
 
 ---
 

@@ -98,9 +98,9 @@ Authoritative results recorded in [`reports/metrics/phase06_deep_learning_summar
 - **Prediction Agreement:** `71,212 / 85,268` (`83.52%` agreement; `14,056` disagreements)
 
 **Current Cross-Phase Designations (Provisional Pending Phases 07–08):**
-- **Best Traditional ML Model:** `LinearSVC` (`linear_svc__tuned`, Phase 05 — `Val Macro-F1 = 0.7119`, `Val Accuracy = 0.8818`; not retrained or trained for additional epochs; test set untouched)
-- **Best Deep Learning Model:** Multi-Scale `TextCNN` (`text_cnn`, Phase 06 — `Val Macro-F1 = 0.6485`, `Val Accuracy = 0.7960`; held-out test metrics preserved for reporting only: `Test Macro-F1 = 0.6452`, `Test Accuracy = 0.7922`)
-- **Current Overall Best Model:** **`LinearSVC` (`linear_svc__tuned`)**, based strictly on Validation Macro-F1 (provisional until Phases 07–08 Transformer experiments complete). See [`reports/current_model_comparison.md`](../reports/current_model_comparison.md).
+- **Best Traditional ML Model:** `LinearSVC` (`linear_svc__tuned`, Phase 05 — regenerated full-dataset CPU: `Val Macro-F1 = 0.7117`, `Val Accuracy = 0.8818`; archived original: `0.7119`; test set untouched)
+- **Best Deep Learning Model:** **Bidirectional GRU (`bigru`)**, Phase 06 full-dataset **Tesla T4 CUDA** run (`Val Macro-F1 = 0.7046`, `Val Accuracy = 0.8616`, best epoch `7/8`; held-out test reporting only: `Test Macro-F1 = 0.7013`, `Test Accuracy = 0.8564`, `Neutral F1 = 0.4317`). Followed by `text_cnn` (`Val Macro-F1 = 0.6630`, best epoch `5/7`, early stopped) and `embedding_avg_mlp` (`Val Macro-F1 = 0.6462`, best epoch `7/8`). Original 3-epoch Apple Silicon MPS baseline (`text_cnn` `Val Macro-F1 = 0.6485`) is archived in [`reports/experiments/phase06_mps_baseline/`](../reports/experiments/phase06_mps_baseline/).
+- **Current Overall Best Model:** **`LinearSVC` (`linear_svc__tuned`)**, leading `BiGRU` by `+0.0071` Val Macro-F1 (`+0.0202` Val Accuracy; `89.70%` prediction agreement), provisional until Phases 07–08 complete. See [`reports/current_model_comparison.md`](../reports/current_model_comparison.md).
 
 ---
 

@@ -3,31 +3,31 @@
   "fair_comparison_verified": true,
   "alignment_issues": [],
   "prediction_agreement": {
-    "val_agreement_count": 71212,
-    "val_disagreement_count": 14056,
-    "val_agreement_rate": 0.835155
+    "val_agreement_count": 76487,
+    "val_disagreement_count": 8781,
+    "val_agreement_rate": 0.897019
   },
   "phase05": {
     "selected_run_id": "linear_svc__tuned",
     "model_key": "linear_svc",
     "display_name": "Linear SVM (LinearSVC)",
     "val_samples": 85268,
-    "val_f1_macro": 0.711856,
-    "val_f1_weighted": 0.881011,
-    "val_accuracy": 0.88182,
-    "train_time_sec": 23.673438
+    "val_f1_macro": 0.71173,
+    "val_f1_weighted": 0.880946,
+    "val_accuracy": 0.881761,
+    "train_time_sec": 81.000577
   },
   "phase06": {
-    "model_key": "text_cnn",
-    "display_name": "Multi-Scale TextCNN (1D-CNN)",
+    "model_key": "bigru",
+    "display_name": "Bidirectional GRU",
     "val_samples": 85268,
-    "val_f1_macro": 0.648459,
-    "val_f1_weighted": 0.823732,
-    "val_accuracy": 0.795961,
-    "train_time_sec": 312.1947
+    "val_f1_macro": 0.704602,
+    "val_f1_weighted": 0.870721,
+    "val_accuracy": 0.861589,
+    "train_time_sec": 840.2013
   },
   "delta_phase06_minus_phase05": {
-    "val_f1_macro": -0.063397,
-    "val_accuracy": -0.085859
+    "val_f1_macro": -0.007128,
+    "val_accuracy": -0.020172
   }
 }
